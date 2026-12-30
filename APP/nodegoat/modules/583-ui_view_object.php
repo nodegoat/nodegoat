@@ -56,16 +56,15 @@ class ui_view_object extends base_module {
 			return ui_view_objects::handleTypeObjectIds($type_id.'_'.$object_id);
 		}
 		
-		$use_primary_project_id = ui::checkPrimaryProjectProjectID($type_id);
-	
-		if ($use_primary_project_id) {
-			
-			$project_id = $use_primary_project_id;
+		$project_id = ui::getTypeProjectID($type_id);
+		$arr_object = ($project_id ? self::getPublicInterfaceObject($type_id, $object_id) : false);
+		
+		if (!$arr_object) {
+			return ($print === 'pdf' ? [] : '<section class="info">'.getLabel('msg_not_available').'</section>');
 		}
 		
 		$show_explore_visualisations = ($arr_public_interface_settings['projects'][$project_id]['show_explore_visualisations'] && $arr_public_interface_settings['projects'][$project_id]['show_object_fullscreen']); // show explore visalisations together with object data
 		
-		$arr_object = self::getPublicInterfaceObject($type_id, $object_id);		
 		$location_id = $type_id.'-'.$object_id;	
 
 	
@@ -175,7 +174,7 @@ class ui_view_object extends base_module {
 				$arr_type_explore_set = StoreType::getTypeSet($exploration_type_id);
 				$arr_object_view_tabs['links'][] = '<li class="'.($arr_object['object_referenced'][$exploration_type_id] ? '' : 'no-data').'">
 														<a href="#" class="type-'.$exploration_type_id.'">
-															<span>'.($arr_public_interface_settings['labels']['type'][$exploration_type_id]['plural'] ? Labels::parseLanguage($arr_public_interface_settings['labels']['type'][$exploration_type_id]['plural']) : Labels::parseTextVariables($arr_type_explore_set['type']['name'])).'</span>
+															<span>'.($arr_public_interface_settings['labels']['type'][$exploration_type_id]['plural'] ? Labels::parseLanguage($arr_public_interface_settings['labels']['type'][$exploration_type_id]['plural']) : strEscapeHTML(Labels::parseTextVariables($arr_type_explore_set['type']['name']))).'</span>
 															'.($arr_object['object_referenced'][$exploration_type_id] ? '<span class="amount">'.count((array)$arr_object['object_referenced'][$exploration_type_id]).'</span>' : '').'
 														</a>
 													</li>';
@@ -530,7 +529,7 @@ class ui_view_object extends base_module {
 				
 				$arr_object_sub_tabs['links'][] = '<li><a href="#"><span>'.($arr_object_sub_details['object_sub_details']['object_sub_details_type_id'] ?
 						'<span class="icon" data-category="direction" title="'.getLabel('lbl_referenced').'">'.getIcon('leftright-right').'</span>'
-						.'<span>'.Labels::parseTextVariables($arr_types[$arr_object_sub_details['object_sub_details']['object_sub_details_type_id']]['name']).'</span> '
+						.'<span>'.strEscapeHTML(Labels::parseTextVariables($arr_types[$arr_object_sub_details['object_sub_details']['object_sub_details_type_id']]['name'])).'</span> '
 					: '').
 					'<span class="sub-name">'.strEscapeHTML(Labels::parseTextVariables($arr_object_sub_details['object_sub_details']['object_sub_details_name'])).'</span>'
 				.'</span></a></li>';	
@@ -556,7 +555,7 @@ class ui_view_object extends base_module {
 						continue;
 					}
 					
-					$str_name = Labels::parseTextVariables($arr_object_sub_description['object_sub_description_name']);
+					$str_name = strEscapeHTML(Labels::parseTextVariables($arr_object_sub_description['object_sub_description_name']));
 							
 					$arr_columns[] = '<th class="limit'.($num_column == 0 ? ' max' : '').($arr_object_sub_description['object_sub_description_value_type'] == 'date' ? ' date' : '').'">'.($arr_object_sub_description['object_sub_description_is_referenced'] ? '<span>'
 						.'<span class="icon" data-category="direction" title="'.getLabel('lbl_referenced').'">'.getIcon('leftright-right').'</span>'
@@ -636,7 +635,7 @@ class ui_view_object extends base_module {
 				
 				foreach ($arr_collect_type_objects as $arr_source_object) {
 								
-					$str_html_object_sources .= '<p><span class="a" data-type_id="'.$arr_source_object['type_id'].'" data-object_id="'.$arr_source_object['object_id'].'" id="y:ui_view_object:show_project_type_object-'.$arr_source_object['type_id'].'_'.$arr_source_object['object_id'].'">'.$arr_source_object['name'].($arr_source_object['object_source_link'] ? ' - '.$arr_source_object['object_source_link'] : '').'</span></p>';
+					$str_html_object_sources .= '<p><span class="a" data-type_id="'.$arr_source_object['type_id'].'" data-object_id="'.$arr_source_object['object_id'].'" id="y:ui_view_object:show_project_type_object-'.$arr_source_object['type_id'].'_'.$arr_source_object['object_id'].'">'.$arr_source_object['name'].($arr_source_object['object_source_link'] ? ' - '.strEscapeHTML($arr_source_object['object_source_link']) : '').'</span></p>';
 				}
 				
 				$str_html_object_sources .= '</div>';
@@ -1763,11 +1762,11 @@ class ui_view_object extends base_module {
 					
 					if (count((array)$arr_objects) > 1) {
 					
-						$return .= count((array)$arr_objects).' '.($arr_public_interface_settings['labels']['type'][$type_id]['plural'] ? Labels::parseTextVariables($arr_public_interface_settings['labels']['type'][$type_id]['plural']) : Labels::parseTextVariables($arr_type_set['type']['name'])).'. ';
+						$return .= count((array)$arr_objects).' '.($arr_public_interface_settings['labels']['type'][$type_id]['plural'] ? Labels::parseTextVariables($arr_public_interface_settings['labels']['type'][$type_id]['plural']) : strEscapeHTML(Labels::parseTextVariables($arr_type_set['type']['name']))).'. ';
 					
 					} else {
 					
-						$return .= count((array)$arr_objects).' '.($arr_public_interface_settings['labels']['type'][$type_id]['singular'] ? Labels::parseTextVariables($arr_public_interface_settings['labels']['type'][$type_id]['singular']) : Labels::parseTextVariables($arr_type_set['type']['name'])).'. ';
+						$return .= count((array)$arr_objects).' '.($arr_public_interface_settings['labels']['type'][$type_id]['singular'] ? Labels::parseTextVariables($arr_public_interface_settings['labels']['type'][$type_id]['singular']) : strEscapeHTML(Labels::parseTextVariables($arr_type_set['type']['name']))).'. ';
 					
 					}
 				}
@@ -1791,6 +1790,10 @@ class ui_view_object extends base_module {
 			$type_id = (int)$arr_id[1];
 			$object_id = (int)$arr_id[2];
 			
+			if (!ui_view_objects::getPublicInterfaceObjects($type_id, ['objects' => $object_id], true, 1, false, false, ['override_project_filter' => true, 'no_thumbnails' => true])) {
+				return;
+			}
+			
 			$url = self::getObjectURL($type_id, $object_id);
 			
 			if ($action == 'get') {
@@ -1806,7 +1809,7 @@ class ui_view_object extends base_module {
 				$arr_name = FilterTypeObjects::getTypeObjectNames($type_id, $object_id);
 				$object_name = $arr_name[$object_id];
 
-				$arr_shares = cms_nodegoat_public_interfaces::getPublicInterfaceShareOptions($public_interface_name.' - '.$object_name);
+				$arr_shares = cms_nodegoat_public_interfaces::getPublicInterfaceShareOptions(strEscapeHTML($public_interface_name).' - '.$object_name);
 				
 				$return = '<h1>'.getLabel('lbl_share').' '.$object_name.':</h1>';
 				
@@ -1825,8 +1828,12 @@ class ui_view_object extends base_module {
 		if ($method == "export") {
 			
 			$arr_id = explode('_', $id);
-			$type_id = $arr_id[0];
+			$type_id = (int)$arr_id[0];
 			$export_settings_id = $arr_id[1];
+			
+			if (!custom_projects::checkAccessType(StoreCustomProject::ACCESS_PURPOSE_VIEW, $type_id)) {
+				return;
+			}
 			
 			$public_user_interface_active_custom_project_id = (int)SiteStartEnvironment::getFeedback('public_user_interface_active_custom_project_id');
 		
@@ -1964,15 +1971,10 @@ class ui_view_object extends base_module {
 
 		$public_user_interface_id = (int)SiteStartEnvironment::getFeedback('public_user_interface_id');
 		
-		$use_custom_project_id = ui::checkPrimaryProjectProjectID($type_id);
-	
-		if ($use_custom_project_id) {
-			
-			$public_user_interface_active_custom_project_id = $use_custom_project_id;
-			
-		} else {
-			
-			$public_user_interface_active_custom_project_id = (int)SiteStartEnvironment::getFeedback('public_user_interface_active_custom_project_id');	
+		$public_user_interface_active_custom_project_id = ui::getTypeProjectID($type_id);
+		
+		if (!$public_user_interface_active_custom_project_id) {
+			return false;
 		}
 
 		$arr_public_interface_settings = cms_nodegoat_public_interfaces::getPublicInterfaceSettings($public_user_interface_id);
@@ -1989,28 +1991,25 @@ class ui_view_object extends base_module {
 		
 		$filter->setFilter(['objects' => $object_id]);
 		
-		//if ($arr_project['types'][$type_id]['type_filter_id']) {
-		//	
-		//	$arr_use_project_ids = array_keys($arr_project['use_projects']);
-		//	$arr_project_filters = cms_nodegoat_custom_projects::getProjectTypeFilters($public_user_interface_active_custom_project_id, false, false, $arr_project['types'][$type_id]['type_filter_id'], true, $arr_use_project_ids);
-		//		
-		//	$filter->setFilter(FilterTypeObjects::convertFilterInput($arr_project_filters['object']));
-		//}
+		$project_filter_id = ($arr_public_interface_settings['types'][$type_id]['override_filter'] ?: $arr_project['types'][$type_id]['type_filter_id']); // The interface could have its own filter
+		
+		if ($project_filter_id) {
+			
+			$arr_use_project_ids = array_keys($arr_project['use_projects']);
+			$arr_project_filters = cms_nodegoat_custom_projects::getProjectTypeFilters($public_user_interface_active_custom_project_id, false, false, $project_filter_id, true, $arr_use_project_ids);
+				
+			$filter->setFilter(FilterTypeObjects::convertFilterInput($arr_project_filters['object']));
+		}
 
 		$filter->setConditions(GenerateTypeObjects::CONDITIONS_MODE_STYLE_INCLUDE, toolbar::getTypeConditions($type_id));
 
 		$arr_object = current($filter->init());
 
-		if ($arr_object) {
-			
-			$object_available = true;
-		} else {
-			
-			$arr_name = FilterTypeObjects::getTypeObjectNames($type_id, $object_id);
-			$object_name = $arr_name[$object_id];
-			
-			$arr_object['object'] = ['type_id' => $ref_type_id, 'object_id' => $ref_object_id, 'object_name' => $object_name];			
+		if (!$arr_object) {
+			return false;
 		}
+		
+		$object_available = true;
 		
 		// all in en out refs and store them!
 		$arr_filter = ['referenced_object' => ['object_id' => [$object_id], 'type_id' => $type_id, 'options' => ['sources' => true]]];

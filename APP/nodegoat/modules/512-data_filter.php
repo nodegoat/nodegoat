@@ -19,6 +19,8 @@ class data_filter extends base_module {
 	public static $arr_date_options = ['range' => ['id' => 'range', 'name' => 'Range'], 'chronology' => ['id' => 'chronology', 'name' => 'Chronology'], 'point' => ['id' => 'point', 'name' => 'Point']];
 	public static $arr_location_options = ['reference' => ['id' => 'reference', 'name' => 'Reference'], 'geometry' => ['id' => 'geometry', 'name' => 'Geometry'], 'point' => ['id' => 'point', 'name' => 'Point']];
 	public $form_name = 'filter';
+	
+	protected static $arr_user_filter_keys = ['objects' => true, 'search' => true, 'reference_object_filter' => true];
 		
 	public function createFilter($type_id, $arr_type_filter = []) {
 	
@@ -132,12 +134,12 @@ class data_filter extends base_module {
 			if ($arr_source['object_description_id']) {
 				
 				$is_referenced = ($arr_source['direction'] == 'in' || (!$arr_source['direction'] && $arr_type_set['object_descriptions'][$arr_source['object_description_id']]) ? true : false); // If the source object description does not exist in the filtering type, it is a referenced one
-				$filter_name = Labels::parseTextVariables($arr_source_type_set['object_descriptions'][$arr_source['object_description_id']]['object_description_name']);
+				$filter_name = strEscapeHTML(Labels::parseTextVariables($arr_source_type_set['object_descriptions'][$arr_source['object_description_id']]['object_description_name']));
 			} else if ($arr_source['object_sub_description_id']) {
 				
 				$is_referenced = ($arr_source['direction'] == 'in' || (!$arr_source['direction'] && $arr_type_set['object_sub_details'][$arr_source['object_sub_details_id']]['object_sub_descriptions'][$arr_source['object_sub_description_id']]) ? true : false); // If the source object sub description does not exist in the filtering type, it is a referenced one
-				$object_sub_details_name = Labels::parseTextVariables($arr_source_type_set['object_sub_details'][$arr_source['object_sub_details_id']]['object_sub_details']['object_sub_details_name']);
-				$object_sub_description_name = Labels::parseTextVariables($arr_source_type_set['object_sub_details'][$arr_source['object_sub_details_id']]['object_sub_descriptions'][$arr_source['object_sub_description_id']]['object_sub_description_name']);
+				$object_sub_details_name = strEscapeHTML(Labels::parseTextVariables($arr_source_type_set['object_sub_details'][$arr_source['object_sub_details_id']]['object_sub_details']['object_sub_details_name']));
+				$object_sub_description_name = strEscapeHTML(Labels::parseTextVariables($arr_source_type_set['object_sub_details'][$arr_source['object_sub_details_id']]['object_sub_descriptions'][$arr_source['object_sub_description_id']]['object_sub_description_name']));
 				if ($arr_source['object_sub_description_id'] == 'date' || $arr_source['object_sub_description_id'] == 'location') { // Filter on subobject date/location
 					$object_sub_description_name = getLabel('lbl_'.$arr_source['object_sub_description_id']);
 					if (!$arr_source['object_sub_details_id']) { // General subobject filtering
@@ -761,7 +763,7 @@ class data_filter extends base_module {
 														
 							$return .= '<li class="date-section">
 								<label></label>
-								<textarea name="'.$name.'[object_sub_dates]['.$unique_date.'][object_sub_date_chronology]" placeholder="ChronoJSON">'.($arr_object_sub_date['object_sub_date_chronology'] ?: '').'</textarea>
+								<textarea name="'.$name.'[object_sub_dates]['.$unique_date.'][object_sub_date_chronology]" placeholder="ChronoJSON">'.strEscapeHTML($arr_object_sub_date['object_sub_date_chronology'] ?: '').'</textarea>
 							</li>
 							<li class="date-section">
 								<label></label>
@@ -816,11 +818,11 @@ class data_filter extends base_module {
 								</li>
 								<li class="location-section">
 									<label></label>
-									<div><input type="text" name="'.$name.'[object_sub_locations]['.$unique_location.'][object_sub_location_latitude]" value="'.$arr_object_sub_location['object_sub_location_latitude'].'" placeholder="'.getLabel('lbl_latitude').'" /><label title="'.getLabel('lbl_latitude').'">λ</label></div>
+									<div><input type="text" name="'.$name.'[object_sub_locations]['.$unique_location.'][object_sub_location_latitude]" value="'.strEscapeHTML($arr_object_sub_location['object_sub_location_latitude']).'" placeholder="'.getLabel('lbl_latitude').'" /><label title="'.getLabel('lbl_latitude').'">λ</label></div>
 								</li>
 								<li class="location-section">
 									<label></label>
-									<div><input type="text" name="'.$name.'[object_sub_locations]['.$unique_location.'][object_sub_location_longitude]" value="'.$arr_object_sub_location['object_sub_location_longitude'].'" placeholder="'.getLabel('lbl_longitude').'" /><label title="'.getLabel('lbl_longitude').'">φ</label></div>
+									<div><input type="text" name="'.$name.'[object_sub_locations]['.$unique_location.'][object_sub_location_longitude]" value="'.strEscapeHTML($arr_object_sub_location['object_sub_location_longitude']).'" placeholder="'.getLabel('lbl_longitude').'" /><label title="'.getLabel('lbl_longitude').'">φ</label></div>
 								</li>
 								<li class="location-section">
 									<label></label>
@@ -852,7 +854,7 @@ class data_filter extends base_module {
 								</li>
 								<li class="location-section">
 									<label></label>
-									<textarea name="'.$name.'[object_sub_locations]['.$unique_location.'][object_sub_location_geometry]" placeholder="GeoJSON">'.$arr_object_sub_location['object_sub_location_geometry'].'</textarea>
+									<textarea name="'.$name.'[object_sub_locations]['.$unique_location.'][object_sub_location_geometry]" placeholder="GeoJSON">'.strEscapeHTML($arr_object_sub_location['object_sub_location_geometry']).'</textarea>
 								</li>
 								<li class="location-section">
 									<label></label>
@@ -1263,7 +1265,7 @@ class data_filter extends base_module {
 		
 		$arr_sorter = [];
 		
-		if ($arr_values['objects']) {
+		if ($arr_values['objects'] && ($_SESSION['USER_ID'] || custom_projects::checkAccessType(StoreCustomProject::ACCESS_PURPOSE_VIEW, $type_id, false))) {
 			$arr_type_object_names = FilterTypeObjects::getTypeObjectNames($type_id, $arr_values['objects']);
 		}
 		
@@ -1360,8 +1362,8 @@ class data_filter extends base_module {
 		unset($arr_equality['≠']);
 		
 		$return = '<select name="'.$name.'[equality]">'.cms_general::createDropdown($arr_equality, $arr_relationality['equality']).'</select>'
-			.'<input type="number" title="'.getLabel($arr_options['label'] ?: 'lbl_relationality').'" name="'.$name.'[value]" value="'.$arr_relationality['value'].'" min="0" placeholder="'.getLabel('lbl_any').'" />'
-			.'<input type="number" name="'.$name.'[range]" value="'.$arr_relationality['range'].'" min="0" />'
+			.'<input type="number" title="'.getLabel($arr_options['label'] ?: 'lbl_relationality').'" name="'.$name.'[value]" value="'.strEscapeHTML($arr_relationality['value']).'" min="0" placeholder="'.getLabel('lbl_any').'" />'
+			.'<input type="number" name="'.$name.'[range]" value="'.strEscapeHTML($arr_relationality['range']).'" min="0" />'
 			.($arr_options['filter'] ? cms_general::createSelectorRadio([['title' => getLabel(($arr_options['filter_info'] ?: 'inf_relationality_filter').'_no'), 'id' => 0, 'name' => getLabel('lbl_relationality_filter_no')], ['title' => getLabel(($arr_options['filter_info'] ?: 'inf_relationality_filter').'_yes'), 'id' => 1, 'name' => getLabel('lbl_relationality_filter_yes')]], $name.'[filter]', $arr_relationality['filter']) : '')
 			.($arr_options['filter'] && $arr_options['group'] ? '<span class="split"></span>' : '')
 			.($arr_options['group'] ? cms_general::createSelectorRadio([['title' => getLabel(($arr_options['group_info'] ?: 'inf_relationality_group').'_no'), 'id' => 0, 'name' => getLabel('lbl_relationality_group_no')], ['title' => getLabel(($arr_options['group_info'] ?: 'inf_relationality_group').'_yes'), 'id' => 1, 'name' => getLabel('lbl_relationality_group_yes')]], $name.'[group]', $arr_relationality['group']) : '');
@@ -1387,7 +1389,7 @@ class data_filter extends base_module {
 		$str_html_advanded = '<fieldset>
 			<ul>
 				<li><label>'.getLabel('lbl_form').'</label><div>'
-					.'<textarea name="plain" placeholder="'.getLabel('lbl_filter_advanced_input').'">'.($arr_type_filter ? value2JSON($arr_type_filter, JSON_DEFAULT_ENCODE | JSON_PRETTY_PRINT) : '').'</textarea>'
+					.'<textarea name="plain" placeholder="'.getLabel('lbl_filter_advanced_input').'">'.strEscapeHTML($arr_type_filter ? value2JSON($arr_type_filter, JSON_DEFAULT_ENCODE | JSON_PRETTY_PRINT) : '').'</textarea>'
 				.'</div></li>
 			</ul>
 		</fieldset>';
@@ -1479,7 +1481,7 @@ class data_filter extends base_module {
 							</fieldset>
 							<fieldset><legend>'.getLabel('lbl_users').'</legend>
 							<ul>
-								<li>'.cms_general::createSelectorList($arr_users, $name.'[users][selection]', ($arr_type_versioning['users']['selection'] ?: [])).'</li>
+								<li>'.cms_general::createSelectorList(arrParseRecursive($arr_users, 'strEscapeHTML'), $name.'[users][selection]', ($arr_type_versioning['users']['selection'] ?: [])).'</li>
 							</ul>
 						</fieldset>';
 					}
@@ -2791,7 +2793,7 @@ class data_filter extends base_module {
 				$arr[] = ['id' => '', 'label' => getLabel('msg_no_results'), 'value' => ''];
 			} else if (!$arr_objects) {
 				
-				Labels::setVariable('what', ($arr_type_set['type']['name'] ?: getLabel('lbl_type_unknown')));
+				Labels::setVariable('what', (strEscapeHTML(Labels::parseTextVariables($arr_type_set['type']['name'])) ?: getLabel('lbl_type_unknown')));
 				$arr[] = ['id' => '', 'label' => getLabel('msg_search_by_typing'), 'value' => ''];
 			}
 			
@@ -2879,7 +2881,7 @@ class data_filter extends base_module {
 					
 					if ($e->getTroubleSuppress() != LOG_SYSTEM) {
 						
-						Labels::setVariable('resource_name', $arr_resource['name']);
+						Labels::setVariable('resource_name', strEscapeHTML($arr_resource['name']));
 						error(getLabel('msg_external_resource_error_parse').' '.$e->getTroubleMessage(), TROUBLE_ERROR, LOG_CLIENT, null, $e); // Make notice
 					}
 					
@@ -2901,7 +2903,7 @@ class data_filter extends base_module {
 					$arr[] = ['id' => '', 'label' => getLabel('msg_no_results'), 'value' => ''];
 				} else {
 					
-					Labels::setVariable('what', $arr_resource['name']);
+					Labels::setVariable('what', strEscapeHTML($arr_resource['name']));
 					$arr[] = ['id' => '', 'label' => getLabel('msg_search_by_typing'), 'value' => ''];
 				}
 			} else {
@@ -2909,12 +2911,12 @@ class data_filter extends base_module {
 				foreach ($arr_results as $arr_result) {
 					
 					$label = ($arr_result['label'] && $arr_result['label'] != $arr_result['uri'] ? $arr_result['label'].' ('.$arr_result['uri'].')' : $arr_result['uri']);
-					$arr[] = ['id' => $arr_result['uri'], 'label' => (FormatHTML::test($label) ? $label : strEscapeHTML($label)), 'value' => $arr_result['uri']];
+					$arr[] = ['id' => $arr_result['uri'], 'label' => ResourceExternal::formatToHTMLValue($label, false), 'value' => strEscapeHTML($arr_result['uri'])];
 				}
 			}
 			
 			if ($value_search) {
-				$arr[] = ['id' => $value_search, 'label' => getLabel('msg_search_use_input').' <em>'.(FormatHTML::test($value_search) ? $value_search : strEscapeHTML($value_search)).'</em>', 'value' => $value_search];
+				$arr[] = ['id' => $value_search, 'label' => getLabel('msg_search_use_input').' <em>'.strEscapeHTML($value_search).'</em>', 'value' => strEscapeHTML($value_search)];
 			}
 		
 			$arr[] = ['id' => '', 'label' => '<input type="button" id="y:data_filter:select_external-'.$resource_id.'" class="data neutral popup" value="filter" />', 'value' => ''];
@@ -3038,6 +3040,10 @@ class data_filter extends base_module {
 				return;
 			}
 			
+			if (!custom_projects::checkAccessType(StoreCustomProject::ACCESS_PURPOSE_VIEW, (int)$id)) {
+				return;
+			}
+			
 			$arr = [];
 			
 			$arr_objects = GenerateTypeObjects::getTypeObjectNames($id, $object_id, GenerateTypeObjects::CONDITIONS_MODE_TEXT);
@@ -3066,6 +3072,10 @@ class data_filter extends base_module {
 			$object_sub_id = (int)$_POST['type_object_sub_id'];
 			
 			if (!$object_sub_id || !$object_id || !$type_id) {
+				return;
+			}
+			
+			if (!custom_projects::checkAccessType(StoreCustomProject::ACCESS_PURPOSE_VIEW, $type_id)) {
 				return;
 			}
 
@@ -3250,8 +3260,8 @@ class data_filter extends base_module {
 		}
 		
 		if ($arr_filter_set) {
-
-			$arr_filter = $arr_filter_set;
+			
+			$arr_filter = array_intersect_key($arr_filter_set, static::$arr_user_filter_keys); // Only arr_user_filter_keys pass as they are (values are checked where they are parsed), everything else has to come from the converted filter form
 			$arr_filter += FilterTypeObjects::convertFilterInput($arr_filter_set);
 			
 			$arr_filter = array_filter($arr_filter);

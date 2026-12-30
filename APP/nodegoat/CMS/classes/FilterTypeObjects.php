@@ -31,7 +31,7 @@ class FilterTypeObjects extends GenerateTypeObjects {
 		
 		foreach ($arr_filters as $key => $arr_filter) {
 			
-			if (is_integer($key) || strpos($key, 'filter_') === 0) { // If filter key is numeric or has a 'filter_' prefix, process as seperate filter
+			if (is_int($key) || strpos($key, 'filter_') === 0) { // If filter key is numeric or has a 'filter_' prefix, process as seperate filter
 				$this->parseFilter($arr_filter, $filter_object_subs);
 			} else {
 				$arr_collect_filter[$key] = $arr_filter;
@@ -1313,10 +1313,10 @@ class FilterTypeObjects extends GenerateTypeObjects {
 			$arr_sql = [];
 			
 			if ($arr_source[$type.'_source_ref_type_id']) {
-				$arr_sql[] = $table_name.".ref_type_id = ".$arr_source[$type.'_source_ref_type_id'];
+				$arr_sql[] = $table_name.".ref_type_id = ".(int)$arr_source[$type.'_source_ref_type_id'];
 			}
 			if ($arr_source[$type.'_source_ref_object_id']) {
-				$arr_sql[] = $this->format2SQLMatchObjects($arr_source[$type.'_source_ref_type_id'], $arr_source[$type.'_source_ref_object_id'], $table_name.".ref_object_id");
+				$arr_sql[] = $this->format2SQLMatchObjects((int)$arr_source[$type.'_source_ref_type_id'], (int)$arr_source[$type.'_source_ref_object_id'], $table_name.".ref_object_id");
 			}
 			if ($arr_source[$type.'_source_link']) {
 				
@@ -1353,7 +1353,12 @@ class FilterTypeObjects extends GenerateTypeObjects {
 			$table_name_to = 'nodegoat_to';
 			$table_name_tos_all = 'nodegoat_tos_all';
 			
+			$arr_object_filter['filter_code'] = (is_scalar($arr_object_filter['filter_code']) ? str2Label($arr_object_filter['filter_code']) : ''); // Used in table and column names, discard non-valid characters
 			$arr_object_filter['filter_code'] = ($arr_object_filter['filter_code'] ?: uniqid());
+			
+			if (!empty($arr_object_filter['source']['filter_code'])) { // Keep matching the code it refers to
+				$arr_object_filter['source']['filter_code'] = (is_scalar($arr_object_filter['source']['filter_code']) ? str2Label($arr_object_filter['source']['filter_code']) : '');
+			}
 			
 			$arr_object_filter_options = ($arr_object_filter['options'] ?? null ?: []);
 			
@@ -4355,7 +4360,10 @@ class FilterTypeObjects extends GenerateTypeObjects {
 				$sql = "EXISTS (SELECT TRUE FROM (".$value['table'].") AS foo WHERE foo.id = ".$column_name.")";
 				//$sql = $column_name." IN (SELECT id FROM ".$value['table']." AS foo)";
 			} else if ($value['objects']) {
-				$sql = $column_name." IN (".(is_array($value['objects']) ? implode(",", $value['objects']) : $value['objects']).")";
+				
+				$arr_object_ids = (is_array($value['objects']) ? $value['objects'] : explode(',', $value['objects']));
+				
+				$sql = $column_name." IN (".implode(',', array_map('intval', $arr_object_ids)).")";
 			} else {
 
 				$filter = new FilterTypeObjects($ref_type_id, GenerateTypeObjects::VIEW_ID);
@@ -6234,7 +6242,9 @@ class FilterTypeObjects extends GenerateTypeObjects {
 			} else if ($type == 'numeric') {
 				if (is_numeric($use_value)) {
 					if ($is_complex) {
-						$value['value'] = $value['value'];
+						if (isset($value['range']) && !is_numeric($value['range'])) {
+							$value['range'] = '';
+						}
 					} else {
 						$value = $value;
 					}

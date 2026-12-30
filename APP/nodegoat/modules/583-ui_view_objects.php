@@ -145,7 +145,7 @@ class ui_view_objects extends base_module {
 							
 						}
 						
-						$arr_tag_tabs['links'][$key.'-'.$ref_type_id] = '<li><a href="#">'.Labels::parseTextVariables($arr_type_set['type']['name']).' ('.count((array)$arr_objects).')</a></li>';
+						$arr_tag_tabs['links'][$key.'-'.$ref_type_id] = '<li><a href="#">'.strEscapeHTML(Labels::parseTextVariables($arr_type_set['type']['name'])).' ('.count((array)$arr_objects).')</a></li>';
 						$arr_tag_tabs['content'][$key.'-'.$ref_type_id] = '<div>'.self::createViewTypeObjectsList($ref_type_id, false, true, array_keys($arr_objects)).'</div>';
 						
 						$i++;
@@ -249,7 +249,7 @@ class ui_view_objects extends base_module {
 									continue;
 								}
 								
-								$elm_table .= '<th class="limit'.(!$arr_type_set['type']['object_name_in_overview'] && $num_column == 0 ? ' max' : '').'"><span>'.Labels::parseTextVariables($arr_object_description['object_description_name']).'</span></th>';
+								$elm_table .= '<th class="limit'.(!$arr_type_set['type']['object_name_in_overview'] && $num_column == 0 ? ' max' : '').'"><span>'.strEscapeHTML(Labels::parseTextVariables($arr_object_description['object_description_name'])).'</span></th>';
 								
 								$num_column++;
 
@@ -263,7 +263,7 @@ class ui_view_objects extends base_module {
 						</tbody>
 					</table>';
 		
-			$arr_tag_tabs['links'][$type_id] = '<li><a href="#">'.Labels::parseTextVariables($arr_type_set['type']['name']).'</a></li>';				
+			$arr_tag_tabs['links'][$type_id] = '<li><a href="#">'.strEscapeHTML(Labels::parseTextVariables($arr_type_set['type']['name'])).'</a></li>';				
 			$arr_tag_tabs['content'][$type_id] = '<div '.($arr_object_ids ? 'data-object_ids="'.value2JSON($arr_object_ids).'"' : '').'>'.$elm_table.'</div>';
 		}
 		
@@ -582,8 +582,12 @@ class ui_view_objects extends base_module {
 		if ($method == "export") {
 			
 			$arr_id = explode('_', $id);
-			$type_id = $arr_id[0];
+			$type_id = (int)$arr_id[0];
 			$export_settings_id = $arr_id[1];
+			
+			if (!custom_projects::checkAccessType(StoreCustomProject::ACCESS_PURPOSE_VIEW, $type_id)) {
+				return;
+			}
 			
 			$public_user_interface_active_custom_project_id = (int)SiteStartEnvironment::getFeedback('public_user_interface_active_custom_project_id');
 		
@@ -664,19 +668,10 @@ class ui_view_objects extends base_module {
 				}
 			}
 
-			if (!custom_projects::checkAccessType(StoreCustomProject::ACCESS_PURPOSE_VIEW, $type_id)) {
-				return;
-			}
+			$public_user_interface_active_custom_project_id = ui::getTypeProjectID($type_id);
 			
-			$use_custom_project_id = ui::checkPrimaryProjectProjectID($type_id);
-		
-			if ($use_custom_project_id) {
-				
-				$public_user_interface_active_custom_project_id = $use_custom_project_id;
-				
-			} else {
-				
-				$public_user_interface_active_custom_project_id = (int)SiteStartEnvironment::getFeedback('public_user_interface_active_custom_project_id');	
+			if (!$public_user_interface_active_custom_project_id) {
+				error(getLabel('msg_not_allowed'), TROUBLE_ACCESS_DENIED, LOG_CLIENT);
 			}
 			
 			$arr_project = StoreCustomProject::getProjects($public_user_interface_active_custom_project_id);
@@ -1017,6 +1012,14 @@ class ui_view_objects extends base_module {
 
 		foreach ((array)$arr_type_ids as $type_id) {
 			
+			$type_project_id = ui::getTypeProjectID($type_id);
+			
+			if (!$type_project_id) {
+				continue;
+			}
+			
+			$arr_project = StoreCustomProject::getProjects($type_project_id);
+			
 			$scope_id = $arr_public_interface_settings['projects'][$project_id]['scope']['browse'][$type_id]['grid'];
 			
 			if ($scope_id) {
@@ -1057,19 +1060,19 @@ class ui_view_objects extends base_module {
 				$filter = new FilterTypeObjects($type_id, GenerateTypeObjects::VIEW_NAME);
 			}
 			
-			$filter->setScope(['types' => StoreCustomProject::getScopeTypes($project_id), 'project_id' => $project_id]);
+			$filter->setScope(['types' => StoreCustomProject::getScopeTypes($type_project_id), 'project_id' => $type_project_id]);
 			$filter->setConditions(GenerateTypeObjects::CONDITIONS_MODE_FULL, toolbar::getTypeConditions($type_id));
 			
 			$arr_use_project_ids = array_keys($arr_project['use_projects']);			
 		
 			if ($arr_options['override_project_filter'] && $arr_public_interface_settings['types'][$type_id]['override_filter']) { // Check if override search filter is present and if so set it
 				
-				$arr_type_filter = cms_nodegoat_custom_projects::getProjectTypeFilters($project_id, false, false, $arr_public_interface_settings['types'][$type_id]['override_filter'], true, $arr_use_project_ids);				
+				$arr_type_filter = cms_nodegoat_custom_projects::getProjectTypeFilters($type_project_id, false, false, $arr_public_interface_settings['types'][$type_id]['override_filter'], true, $arr_use_project_ids);				
 				$filter->setFilter(FilterTypeObjects::convertFilterInput($arr_type_filter['object']));
 		
 			} else if ($arr_project['types'][$type_id]['type_filter_id']) { // Check if a project filter is present and if so set it
 				
-				$arr_type_filter = cms_nodegoat_custom_projects::getProjectTypeFilters($project_id, false, false, $arr_project['types'][$type_id]['type_filter_id'], true, $arr_use_project_ids);
+				$arr_type_filter = cms_nodegoat_custom_projects::getProjectTypeFilters($type_project_id, false, false, $arr_project['types'][$type_id]['type_filter_id'], true, $arr_use_project_ids);
 				$filter->setFilter(FilterTypeObjects::convertFilterInput($arr_type_filter['object']));
 			}
 				
@@ -1546,14 +1549,10 @@ class ui_view_objects extends base_module {
 	
 	public static function getTypeObjectIDs($type_id, $arr_filter, $results_only = false) {
 
-		$use_custom_project_id = ui::checkPrimaryProjectProjectID($type_id);
-	
-		if ($use_custom_project_id) {
-			
-			$public_user_interface_active_custom_project_id = $use_custom_project_id;
-		} else {
-			
-			$public_user_interface_active_custom_project_id = (int)SiteStartEnvironment::getFeedback('public_user_interface_active_custom_project_id');
+		$public_user_interface_active_custom_project_id = ui::getTypeProjectID($type_id);
+		
+		if (!$public_user_interface_active_custom_project_id) {
+			return [];
 		}
 		
 		$arr_project = StoreCustomProject::getProjects($public_user_interface_active_custom_project_id);

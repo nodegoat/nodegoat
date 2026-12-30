@@ -586,7 +586,7 @@ abstract class FormatTypeObjectsBase {
 						$arr_html_tabs['content'][] = '<div>
 							'.implode('', $arr_collect_type_object_names[$ref_type_id]).'
 						</div>';
-						$arr_html_tabs['links'][] = '<li><a href="#">'.Labels::parseTextVariables($arr_types_all[$ref_type_id]['name']).'</a></li>';
+						$arr_html_tabs['links'][] = '<li><a href="#">'.strEscapeHTML(Labels::parseTextVariables($arr_types_all[$ref_type_id]['name'])).'</a></li>';
 					}
 					
 					if ($arr_html_tabs) {
@@ -942,13 +942,13 @@ abstract class FormatTypeObjectsBase {
 					
 					foreach ($value as $ref_value) {
 							
-						$arr_html[] = $ref_value;
+						$arr_html[] = strEscapeHTML($ref_value);
 					}
 					
 					$format = implode(($arr_type_settings['separator'] ?: static::FORMAT_MULTI_SEPERATOR_LIST), $arr_html);
 				} else {
 					
-					$format = $value;
+					$format = strEscapeHTML($value);
 				}
 				break;
 			case 'reversed_collection_resource_path':
@@ -1175,9 +1175,9 @@ abstract class FormatTypeObjectsBase {
 			case '':
 			
 				if (is_array($value)) {
-					$format = '<span>'.implode('</span><span class="separator">'.($arr_type_settings['separator'] ?: static::FORMAT_MULTI_SEPERATOR).'</span><span>', $value).'</span>';
+					$format = '<span>'.implode('</span><span class="separator">'.($arr_type_settings['separator'] ?: static::FORMAT_MULTI_SEPERATOR).'</span><span>', arrParseRecursive($value, 'strEscapeHTML')).'</span>';
 				} else {
-					$format = $value;
+					$format = strEscapeHTML($value);
 				}
 				
 				break;
@@ -1282,7 +1282,7 @@ abstract class FormatTypeObjectsBase {
 
 				break;
 			default:
-				$format = $value;
+				$format = strEscapeHTML($value);
 		}
 		
 		return $format;
@@ -1542,10 +1542,10 @@ abstract class FormatTypeObjectsBase {
 					
 					if ($is_multi) {
 
-						$format = cms_general::createMultiSelect($name, 'y:data_filter:lookup_external-'.$arr_type_settings['id'], ($value ? array_combine($value, $value) : []), 'y:data_filter:lookup_external_pick-'.$arr_type_settings['id'], ['delay' => 2]);
+						$format = cms_general::createMultiSelect($name, 'y:data_filter:lookup_external-'.$arr_type_settings['id'], ($value ? array_combine($value, arrParseRecursive($value, 'strEscapeHTML')) : []), 'y:data_filter:lookup_external_pick-'.$arr_type_settings['id'], ['delay' => 2]);
 					} else {
 						
-						$format = '<input type="hidden" id="y:data_filter:lookup_external_pick-'.$arr_type_settings['id'].'" name="'.$name.'" value="'.$value.'" /><input type="search" id="y:data_filter:lookup_external-'.$arr_type_settings['id'].'" class="autocomplete external" data-delay="3" value="'.strEscapeHTML($value).'" />';
+						$format = '<input type="hidden" id="y:data_filter:lookup_external_pick-'.$arr_type_settings['id'].'" name="'.$name.'" value="'.strEscapeHTML($value).'" /><input type="search" id="y:data_filter:lookup_external-'.$arr_type_settings['id'].'" class="autocomplete external" data-delay="3" value="'.strEscapeHTML($value).'" />';
 					}
 				} else {
 					
@@ -1650,9 +1650,9 @@ abstract class FormatTypeObjectsBase {
 				unset($arr_equality['≠']);
 				
 				$format = '<select name="'.$name.'[equality]">'.cms_general::createDropdown($arr_equality, $value['equality']).'</select>'
-					.'<input type="text" class="date" name="'.$name.'[value]" value="'.($value['value'] !== 'now' ? $value['value'] : '').'" />'
+					.'<input type="text" class="date" name="'.$name.'[value]" value="'.strEscapeHTML($value['value'] !== 'now' ? $value['value'] : '').'" />'
 					.'<input type="checkbox" name="'.$name.'[value_now]" value="1" title="'.getLabel('inf_date_now').'"'.($value['value'] === 'now' ? ' checked="checked"' : '').' />'
-					.'<input type="text" class="date" name="'.$name.'[range]" value="'.($value['range'] !== 'now' ? $value['range'] : '').'" />'
+					.'<input type="text" class="date" name="'.$name.'[range]" value="'.strEscapeHTML($value['range'] !== 'now' ? $value['range'] : '').'" />'
 					.'<input type="checkbox" name="'.$name.'[range_now]" value="1" title="'.getLabel('inf_date_now').'"'.($value['range'] === 'now' ? ' checked="checked"' : '').' />';
 				
 				break;
@@ -1665,8 +1665,8 @@ abstract class FormatTypeObjectsBase {
 				unset($arr_equality['≠']);
 				
 				$format = '<select name="'.$name.'[equality]">'.cms_general::createDropdown($arr_equality, $value['equality']).'</select>'
-					.'<input type="number" name="'.$name.'[value]" value="'.$value['value'].'" />'
-					.'<input type="number" name="'.$name.'[range]" value="'.$value['range'].'" />';
+					.'<input type="number" name="'.$name.'[value]" value="'.strEscapeHTML($value['value']).'" />'
+					.'<input type="number" name="'.$name.'[range]" value="'.strEscapeHTML($value['range']).'" />';
 					
 				break;
 			case 'text':
@@ -1698,9 +1698,9 @@ abstract class FormatTypeObjectsBase {
 				
 				$format = '<select name="'.$name.'[distance_operator]" title="'.Response::addParseDelay(getLabel('inf_vector_distance'), 'strEscapeHTML').'">'.cms_general::createDropdown($arr_distance_operators, $value['distance_operator']).'</select>'
 					.'<select name="'.$name.'[equality]">'.cms_general::createDropdown($arr_equality, $value['equality']).'</select>'
-					.'<input type="number" name="'.$name.'[distance]" value="'.$value['distance'].'" step="0.001" min="0" />'
-					.'<input type="number" name="'.$name.'[range]" value="'.$value['range'].'" />'
-					.'<input type="text" name="'.$name.'[value]" value="'.$value['value'].'" />';
+					.'<input type="number" name="'.$name.'[distance]" value="'.strEscapeHTML($value['distance']).'" step="0.001" min="0" />'
+					.'<input type="number" name="'.$name.'[range]" value="'.strEscapeHTML($value['range']).'" />'
+					.'<input type="text" name="'.$name.'[value]" value="'.strEscapeHTML($value['value']).'" />';
 			
 				break;
 			default:
@@ -1900,7 +1900,7 @@ abstract class FormatTypeObjectsBase {
 						
 						$arr_file = (array)$arr_media['file'];
 						
-						if ($arr_file['size']) {
+						if ($arr_file['size'] && is_uploaded_file($arr_file['tmp_name'])) {
 														
 							$str_filename = hash_file('md5', $arr_file['tmp_name']);
 							$str_extension = FileStore::getStoredExtension($arr_file['tmp_name'], $arr_file['name']);
@@ -2098,8 +2098,8 @@ abstract class FormatTypeObjectsBase {
 					$value['value'] = (float)$value['value'];
 					$value['range'] = (float)$value['range'];
 				} else if ($type == 'numeric') {
-					$value['value'] = self::num2Integer($value['value']);
-					$value['range'] = self::num2Integer($value['range']);
+					$value['value'] = (int)self::num2Integer($value['value']);
+					$value['range'] = (int)self::num2Integer($value['range']);
 				} else {
 					$value['value'] = (int)$value['value'];
 					$value['range'] = (int)$value['range'];
@@ -2350,13 +2350,15 @@ abstract class FormatTypeObjectsBase {
 		
 		// Multiply by VALUE_NUMERIC_MULTIPLIER, add one time (sign)VALUE_NUMERIC_MULTIPLIER to account for values > -1 < 1
 		
+		if (!is_numeric($num)) { // Check first, also a value that is already converted has to be a number
+			return '';
+		}
+		
+		$num = trim($num);
 		$num_sign = ($num < 0 ? -1 : 1);
 		
 		if (((int)$num * $num_sign) >= static::VALUE_NUMERIC_MULTIPLIER && strpos((string)$num, '.') === false) { // Already converted
 			return $num;
-		}
-		if (!is_numeric($num)) {
-			return '';
 		}
 		
 		return bcadd(bcmul($num, static::VALUE_NUMERIC_MULTIPLIER), static::VALUE_NUMERIC_MULTIPLIER * $num_sign);
@@ -2406,7 +2408,7 @@ abstract class FormatTypeObjectsBase {
 				
 		foreach ($arr_vector as $num) {
 			
-			if (!is_float($num) && !is_integer($num)) {
+			if (!is_float($num) && !is_int($num)) {
 				error('Vector is not floats/integers.');
 			}
 		}
@@ -3089,15 +3091,26 @@ abstract class FormatTypeObjectsBase {
 	
 	public static function translateToGeometry($value, $num_srid) {
 			
-		$process = new ProcessProgram('ogr2ogr'
-			.' -t_srs '.escapeshellarg('EPSG:'.$num_srid)
-			.' -lco RFC7946=YES' // Output lastest GeoJSON standard, also automatically splits at the antimeridian
-			//.' -lco COORDINATE_PRECISION='.static::GEOMETRY_COORDINATE_DECIMALS
-			//.' -makevalid'
-			.' -f GeoJSON'
-			.' "/vsistdout/"'
-			.' "/vsistdin/"'
-		);
+		$value = trim($value);
+		
+		if ($value === '' || $value[0] !== '{' || $value[-1] !== '}') {
+			
+			Labels::setVariable('type', 'GeoJSON');
+			error(getLabel('msg_malformed_geometry'));
+		}
+		
+		$value = str_replace('<', '\u003C', $value); // GDAL selects its driver on content, a tag inside the GeoJSON could make it open other files or URLs
+		
+		$process = new ProcessProgram([
+			'ogr2ogr',
+			'-t_srs', 'EPSG:'.(int)$num_srid,
+			'-lco', 'RFC7946=YES', // Output lastest GeoJSON standard, also automatically splits at the antimeridian
+			//'-lco', 'COORDINATE_PRECISION='.static::GEOMETRY_COORDINATE_DECIMALS,
+			//'-makevalid',
+			'-f', 'GeoJSON',
+			'/vsistdout/',
+			'/vsistdin/'
+		]);
 		
 		$process->writeInput($value);
 		$process->closeInput();
@@ -3232,7 +3245,7 @@ abstract class FormatTypeObjectsBase {
 		
 		if ($date) {
 			
-			if (is_integer($date)) { // Real integer: should be the internal nodegoat date-value
+			if (is_int($date)) { // Real integer: should be the internal nodegoat date-value
 				
 				$date = $date;
 			} else if ($date === 'now') {

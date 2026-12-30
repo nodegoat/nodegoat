@@ -90,7 +90,7 @@ class public_interfaces extends base_module {
 					</ul></fieldset>
 				
 					<fieldset><legend>'.getLabel('lbl_projects').'</legend><ul>
-						<li>'.Labels::parseTextVariables(cms_general::createSelectorList($arr_projects, 'projects', array_keys((array)$arr_public_interface['projects']))).'</li>
+						<li>'.Labels::parseTextVariables(cms_general::createSelectorList(arrParseRecursive($arr_projects, 'strEscapeHTML'), 'projects', array_keys((array)$arr_public_interface['projects']))).'</li>
 					</ul></fieldset>
 					
 				</div></div>
@@ -111,7 +111,7 @@ class public_interfaces extends base_module {
 							}
 							
 							$arr_project = $arr_projects_full[$project_id];
-							$tab_buttons .= '<li><a href="#tab-'.$project_id.'">'.Labels::parseTextVariables($arr_project['project']['name']).'</a></li>';
+							$tab_buttons .= '<li><a href="#tab-'.$project_id.'">'.strEscapeHTML(Labels::parseTextVariables($arr_project['project']['name'])).'</a></li>';
 							$tab_divs .= '<div id="tab-'.$project_id.'"  class="interface-project" data-project_id="'.$project_id.'">'.self::createProject($arr_public_interface, $arr_project).'</div>';
 							
 							$arr_selected_types = array_merge($arr_selected_types, array_keys((array)$arr_public_interface['project_types'][$project_id]));
@@ -218,15 +218,15 @@ class public_interfaces extends base_module {
 								$return .= '<fieldset><legend>'.getLabel('lbl_public_interface_custom_labels').'</legend><ul>';
 								
 									foreach ((array)$arr_types as $type_id => $value) {
-										$return .= '<li><label>'.Labels::parseTextVariables($value['name']).'</label><input name="settings[labels][type]['.$type_id.'][singular]" type="text" value="'.$arr_public_interface['interface']['settings']['labels']['type'][$type_id]['singular'].'" title="Singular"/><input name="settings[labels][type]['.$type_id.'][plural]" type="text" value="'.$arr_public_interface['interface']['settings']['labels']['type'][$type_id]['plural'].'" title="Plural"/><input name="settings[icons][type]['.$type_id.']" type="text" value="'.$arr_public_interface['interface']['settings']['icons']['type'][$type_id].'" title="Icon"/></li>';
+										$return .= '<li><label>'.strEscapeHTML(Labels::parseTextVariables($value['name'])).'</label><input name="settings[labels][type]['.$type_id.'][singular]" type="text" value="'.strEscapeHTML($arr_public_interface['interface']['settings']['labels']['type'][$type_id]['singular']).'" title="Singular"/><input name="settings[labels][type]['.$type_id.'][plural]" type="text" value="'.strEscapeHTML($arr_public_interface['interface']['settings']['labels']['type'][$type_id]['plural']).'" title="Plural"/><input name="settings[icons][type]['.$type_id.']" type="text" value="'.strEscapeHTML($arr_public_interface['interface']['settings']['icons']['type'][$type_id]).'" title="Icon"/></li>';
 									}
 									
-								$return .= '<li><label>'.getLabel('lbl_object').' '.getLabel('lbl_geo_visualisation').'</label><input name="settings[labels][explore_geo]" type="text" value="'.$arr_public_interface['interface']['settings']['labels']['explore_geo'].'" /></li>
-									<li><label>'.getLabel('lbl_object').' '.getLabel('lbl_soc_visualisation').'</label><input name="settings[labels][explore_soc]" type="text" value="'.$arr_public_interface['interface']['settings']['labels']['explore_soc'].'" /></li>
-									<li><label>'.getLabel('lbl_object').' '.getLabel('lbl_time_visualisation').'</label><input name="settings[labels][explore_time]" type="text" value="'.$arr_public_interface['interface']['settings']['labels']['explore_time'].'" /></li>
+								$return .= '<li><label>'.getLabel('lbl_object').' '.getLabel('lbl_geo_visualisation').'</label><input name="settings[labels][explore_geo]" type="text" value="'.strEscapeHTML($arr_public_interface['interface']['settings']['labels']['explore_geo']).'" /></li>
+									<li><label>'.getLabel('lbl_object').' '.getLabel('lbl_soc_visualisation').'</label><input name="settings[labels][explore_soc]" type="text" value="'.strEscapeHTML($arr_public_interface['interface']['settings']['labels']['explore_soc']).'" /></li>
+									<li><label>'.getLabel('lbl_object').' '.getLabel('lbl_time_visualisation').'</label><input name="settings[labels][explore_time]" type="text" value="'.strEscapeHTML($arr_public_interface['interface']['settings']['labels']['explore_time']).'" /></li>
 									<li><label>'.getLabel('lbl_search').' '.getLabel('lbl_start').'</label><input name="settings[labels][search_start]" type="text" value="'.strEscapeHTML($arr_public_interface['interface']['settings']['labels']['search_start']).'" /></li>
 									<li><label>'.getLabel('lbl_search').' '.getLabel('lbl_end').'</label><input name="settings[labels][search_end]" type="text" value="'.strEscapeHTML($arr_public_interface['interface']['settings']['labels']['search_end']).'" /></li>
-									<li><label>'.getLabel('lbl_information').'</label><input name="settings[labels][info]" type="text" value="'.$arr_public_interface['interface']['settings']['labels']['info'].'" /></li>';
+									<li><label>'.getLabel('lbl_information').'</label><input name="settings[labels][info]" type="text" value="'.strEscapeHTML($arr_public_interface['interface']['settings']['labels']['info']).'" /></li>';
 
 																	
 								$return .= '</ul></fieldset>';
@@ -263,10 +263,10 @@ class public_interfaces extends base_module {
 		
 								$return .= '<fieldset><legend>'.getLabel('lbl_object').' '.getLabel('lbl_selection').'</legend><ul>
 											<li><label>'.getLabel('lbl_public_interface_selection_object_button').'</label><input name="settings[selection]" type="checkbox" value="1" '.($arr_public_interface['interface']['settings']['selection'] ? 'checked="checked"' : '').' /></li>
-											<li><label>PDF '.getLabel('lbl_title').'</label><input name="settings[pdf][title]" type="text" value="'.$arr_public_interface['interface']['settings']['pdf']['title'].'" /></li>
-											<li><label>PDF '.getLabel('lbl_subtitle').'</label><input name="settings[pdf][subtitle]" type="text" value="'.$arr_public_interface['interface']['settings']['pdf']['subtitle'].'" /></li>
-											<li><label>PDF '.getLabel('lbl_public_interface_colophon').'</label><textarea name="settings[pdf][colofon]">'.$arr_public_interface['interface']['settings']['pdf']['colofon'].'</textarea></li>
-											<li><label>PDF '.getLabel('lbl_public_interface_license').'</label><textarea name="settings[pdf][license]">'.$arr_public_interface['interface']['settings']['pdf']['license'].'</textarea></li>
+											<li><label>PDF '.getLabel('lbl_title').'</label><input name="settings[pdf][title]" type="text" value="'.strEscapeHTML($arr_public_interface['interface']['settings']['pdf']['title']).'" /></li>
+											<li><label>PDF '.getLabel('lbl_subtitle').'</label><input name="settings[pdf][subtitle]" type="text" value="'.strEscapeHTML($arr_public_interface['interface']['settings']['pdf']['subtitle']).'" /></li>
+											<li><label>PDF '.getLabel('lbl_public_interface_colophon').'</label><textarea name="settings[pdf][colofon]">'.strEscapeHTML($arr_public_interface['interface']['settings']['pdf']['colofon']).'</textarea></li>
+											<li><label>PDF '.getLabel('lbl_public_interface_license').'</label><textarea name="settings[pdf][license]">'.strEscapeHTML($arr_public_interface['interface']['settings']['pdf']['license']).'</textarea></li>
 										</ul></fieldset>';		
 																		
 								$return .= '</div></div>
@@ -275,9 +275,9 @@ class public_interfaces extends base_module {
 								<div class="options fieldsets"><div>';
 
 								$return .= '<fieldset><ul>
-											<li><label>'.getLabel('lbl_url').' '.getLabel('lbl_server_host').'</label><div><input name="settings[short_url_host]" type="text" value="'.$arr_public_interface['interface']['settings']['short_url_host'].'" /></div></li>
+											<li><label>'.getLabel('lbl_url').' '.getLabel('lbl_server_host').'</label><div><input name="settings[short_url_host]" type="text" value="'.strEscapeHTML($arr_public_interface['interface']['settings']['short_url_host']).'" /></div></li>
 											<li><label>'.getLabel('lbl_use').' '.getLabel('lbl_nodegoat_id').' for URI</label><div><input name="settings[uri_nodegoat_id]" type="checkbox" value="1" '.($arr_public_interface['interface']['settings']['uri_nodegoat_id'] ? 'checked="checked"' : '').' /></div></li>
-											<li><label>'.getLabel('lbl_open_site').' '.getLabel('lbl_url').'</label><div><input name="settings[return_url]" type="text" value="'.$arr_public_interface['interface']['settings']['return_url'].'" /></div></li>
+											<li><label>'.getLabel('lbl_open_site').' '.getLabel('lbl_url').'</label><div><input name="settings[return_url]" type="text" value="'.strEscapeHTML($arr_public_interface['interface']['settings']['return_url']).'" /></div></li>
 											<li><label>'.getLabel('lbl_new').' '.getLabel('lbl_version').'</label><div><input name="settings[beta]" type="checkbox" value="1" '.($arr_public_interface['interface']['settings']['beta'] ? 'checked="checked"' : '').' /></div></li>
 											<li><label>'.getLabel('lbl_public_interface_display_list_view_next_to_visualisation').'</label><div><input name="settings[visualisation_list_view]" type="checkbox" value="1" '.($arr_public_interface['interface']['settings']['visualisation_list_view'] ? 'checked="checked"' : '').' /></div></li>
 											<li><label>'.getLabel('lbl_public_interface_draggable_objects').'</label><div><input name="settings[objects_draggable]" type="checkbox" value="1" '.($arr_public_interface['interface']['settings']['objects_draggable'] ? 'checked="checked"' : '').' /></div></li>
@@ -302,7 +302,7 @@ class public_interfaces extends base_module {
 									
 					
 					<fieldset><ul>
-						<li><label>'.getLabel('lbl_css').'</label><textarea name="css">'.$arr_public_interface['interface']['css'].'</textarea></li>
+						<li><label>'.getLabel('lbl_css').'</label><textarea name="css">'.strEscapeHTML($arr_public_interface['interface']['css']).'</textarea></li>
 					</ul></fieldset>
 				
 				</div></div>
@@ -1243,7 +1243,7 @@ class public_interfaces extends base_module {
 				
 				$arr_data = [];
 				$arr_data['id'] = 'x:public_interfaces:public_interface_id-'.$arr_row['id'];
-				$arr_data[] = Labels::parseTextVariables($arr_row['name']);
+				$arr_data[] = strEscapeHTML(Labels::parseTextVariables($arr_row['name']));
 				$arr_data[] = '<input type="button" class="data edit" value="edit" /><input type="button" class="data del msg del" value="del" />';
 				
 				$arr_datatable['output']['data'][] = $arr_data;

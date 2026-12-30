@@ -355,7 +355,7 @@ class data_entry extends base_module {
 			
 			if ($arr_version_user[StoreTypeObjects::VERSION_NEW]) {
 				
-				Labels::setVariable('name', '<span class="user-name">'.$arr_version_user[StoreTypeObjects::VERSION_NEW]['name'].'</span>');
+				Labels::setVariable('name', '<span class="user-name">'.strEscapeHTML($arr_version_user[StoreTypeObjects::VERSION_NEW]['name']).'</span>');
 				Labels::setVariable('date', date('d-m-Y', strtotime($arr_version_user[StoreTypeObjects::VERSION_NEW]['date'])));
 				$str_version = Response::addParseDelay(getLabel('inf_added_by_on'), 'strEscapeHTML');
 			}
@@ -669,7 +669,7 @@ class data_entry extends base_module {
 						continue;
 					}
 					
-					$arr_html_object_sub_tabs['links'][] = '<li><a href="#"'.(!$has_direct_show && count($arr_collect_object_sub_details) == 2 ? ' class="open"' : '').'><span>'.($arr_object_sub_details['object_sub_details']['object_sub_details_type_id'] ? '<span class="icon" data-category="direction" title="'.getLabel('lbl_referenced').'">'.getIcon('leftright-right').'</span><span>'.Labels::parseTextVariables($arr_types[$arr_object_sub_details['object_sub_details']['object_sub_details_type_id']]['name']).'</span> ' : '').'<span class="sub-name">'.strEscapeHTML(Labels::parseTextVariables($arr_object_sub_details['object_sub_details']['object_sub_details_name'])).'</span></span></a></li>';
+					$arr_html_object_sub_tabs['links'][] = '<li><a href="#"'.(!$has_direct_show && count($arr_collect_object_sub_details) == 2 ? ' class="open"' : '').'><span>'.($arr_object_sub_details['object_sub_details']['object_sub_details_type_id'] ? '<span class="icon" data-category="direction" title="'.getLabel('lbl_referenced').'">'.getIcon('leftright-right').'</span><span>'.strEscapeHTML(Labels::parseTextVariables($arr_types[$arr_object_sub_details['object_sub_details']['object_sub_details_type_id']]['name'])).'</span> ' : '').'<span class="sub-name">'.strEscapeHTML(Labels::parseTextVariables($arr_object_sub_details['object_sub_details']['object_sub_details_name'])).'</span></span></a></li>';
 					
 					$arr_columns = [];
 					$num_count_columns = 0;
@@ -838,7 +838,7 @@ class data_entry extends base_module {
 							</li>
 							<li>
 								<label>'.getLabel('lbl_resource_path').'</label>
-								<div><textarea name="'.$str_name_resource_path.'">'.$str_resource_path.'</textarea></div>
+								<div><textarea name="'.$str_name_resource_path.'">'.strEscapeHTML($str_resource_path).'</textarea></div>
 							</li>
 							<li>
 								<label></label>
@@ -1130,7 +1130,7 @@ class data_entry extends base_module {
 							continue;
 						}
 						
-						$arr_html[] = '<div class="definition" title="'.strEscapeHTML(Labels::parseTextVariables($arr_object_sub_description['object_sub_description_name'])).'" data-object_sub_description_id="'.$object_sub_description_id.'">'
+						$arr_html[] = '<div class="definition" title="'.FormatHTML::escapeTitle(Labels::parseTextVariables($arr_object_sub_description['object_sub_description_name'])).'" data-object_sub_description_id="'.$object_sub_description_id.'">'
 							.$arr_html_fields['object_sub_descriptions'][$object_sub_description_id]
 						.'</div>';
 					}
@@ -1152,7 +1152,7 @@ class data_entry extends base_module {
 					
 					if ($arr_version_user[StoreTypeObjects::VERSION_NEW]) {
 						
-						Labels::setVariable('name', '<span class="user-name">'.$arr_version_user[StoreTypeObjects::VERSION_NEW]['name'].'</span>');
+						Labels::setVariable('name', '<span class="user-name">'.strEscapeHTML($arr_version_user[StoreTypeObjects::VERSION_NEW]['name']).'</span>');
 						Labels::setVariable('date', date('d-m-Y', strtotime($arr_version_user[StoreTypeObjects::VERSION_NEW]['date'])));
 						$str_version = Response::addParseDelay(getLabel('inf_added_by_on'), 'strEscapeHTML');
 					}
@@ -1161,7 +1161,7 @@ class data_entry extends base_module {
 				$return = '<fieldset'.($arr_object_sub_value['object_sub_state'] ? ' class="'.$arr_object_sub_value['object_sub_state'].'"' : '').'><legend>'
 						.'<span'.($str_version ? ' title="'.$str_version.'"' : '').'>'
 						.($arr_object_sub_details['object_sub_details']['object_sub_details_type_id'] ? '<span class="icon" data-category="direction" title="'.getLabel('lbl_referenced').'">'.getIcon('leftright-right').'</span><span>'.strEscapeHTML(Labels::parseTextVariables($arr_types[$arr_object_sub_details['object_sub_details']['object_sub_details_type_id']]['name'])).'</span> ' : '')
-						.'<span class="sub-name">'.Labels::parseTextVariables($arr_object_sub_details['object_sub_details']['object_sub_details_name']).'</span></span>'
+						.'<span class="sub-name">'.strEscapeHTML(Labels::parseTextVariables($arr_object_sub_details['object_sub_details']['object_sub_details_name'])).'</span></span>'
 						.custom_projects::createInformationIcon($arr_project['types'][$type_id]['configuration']['object_sub_details'][$object_sub_details_id]['object_sub_details']['information'])
 						.implode('', $arr_html_fields['buttons']).'
 					</legend>
@@ -1323,25 +1323,25 @@ class data_entry extends base_module {
 					$use_object_sub_details_id = $arr_object_sub_details['object_sub_details']['object_sub_details_date_use_object_sub_details_id'];
 					$arr_use_object_sub_details = ($arr_type_set['type']['include_helpers']['object_sub_details'][$use_object_sub_details_id] ?? $arr_type_set['object_sub_details'][$use_object_sub_details_id]);
 					
-					$arr_html_fields['date'] = '<span class="sub-name">'.Labels::parseTextVariables($arr_use_object_sub_details['object_sub_details']['object_sub_details_name']).'</span><span>'.getLabel('lbl_date').'</span>';
+					$arr_html_fields['date'] = '<span class="sub-name">'.strEscapeHTML(Labels::parseTextVariables($arr_use_object_sub_details['object_sub_details']['object_sub_details_name'])).'</span><span>'.getLabel('lbl_date').'</span>';
 				} else if ($arr_object_sub_details['object_sub_details']['object_sub_details_date_start_use_object_sub_description_id']) {
 					
-					$arr_html_fields['date'] = '<span class="sub-name">'.Labels::parseTextVariables($arr_object_sub_details['object_sub_details']['object_sub_details_name']).'</span>'
-						.'<span>'.Labels::parseTextVariables($arr_object_sub_details['object_sub_descriptions'][$arr_object_sub_details['object_sub_details']['object_sub_details_date_start_use_object_sub_description_id']]['object_sub_description_name']).'</span>'
-						.($arr_object_sub_details['object_sub_details']['object_sub_details_is_date_period'] ? '<span>/</span><span>'.Labels::parseTextVariables($arr_object_sub_details['object_sub_descriptions'][$arr_object_sub_details['object_sub_details']['object_sub_details_date_end_use_object_sub_description_id']]['object_sub_description_name']).'</span>' : '');
+					$arr_html_fields['date'] = '<span class="sub-name">'.strEscapeHTML(Labels::parseTextVariables($arr_object_sub_details['object_sub_details']['object_sub_details_name'])).'</span>'
+						.'<span>'.strEscapeHTML(Labels::parseTextVariables($arr_object_sub_details['object_sub_descriptions'][$arr_object_sub_details['object_sub_details']['object_sub_details_date_start_use_object_sub_description_id']]['object_sub_description_name'])).'</span>'
+						.($arr_object_sub_details['object_sub_details']['object_sub_details_is_date_period'] ? '<span>/</span><span>'.strEscapeHTML(Labels::parseTextVariables($arr_object_sub_details['object_sub_descriptions'][$arr_object_sub_details['object_sub_details']['object_sub_details_date_end_use_object_sub_description_id']]['object_sub_description_name'])).'</span>' : '');
 				} else if ($arr_object_sub_details['object_sub_details']['object_sub_details_date_start_use_object_description_id']) {
 					
 					$use_object_description_id = $arr_object_sub_details['object_sub_details']['object_sub_details_date_start_use_object_description_id'];
 					$arr_use_object_description = ($arr_type_set['type']['include_helpers']['object_descriptions'][$use_object_description_id] ?? $arr_type_set['object_descriptions'][$use_object_description_id]);
 					
-					$arr_html_fields['date'] = '<span>'.Labels::parseTextVariables($arr_use_object_description['object_description_name']).'</span>';
+					$arr_html_fields['date'] = '<span>'.strEscapeHTML(Labels::parseTextVariables($arr_use_object_description['object_description_name'])).'</span>';
 					
 					if ($arr_object_sub_details['object_sub_details']['object_sub_details_is_date_period']) {
 						
 						$use_object_description_id = $arr_object_sub_details['object_sub_details']['object_sub_details_date_end_use_object_description_id'];
 						$arr_use_object_description = ($arr_type_set['type']['include_helpers']['object_descriptions'][$use_object_description_id] ?? $arr_type_set['object_descriptions'][$use_object_description_id]);
 
-						$arr_html_fields['date'] .= '<span>/</span><span>'.Labels::parseTextVariables($arr_use_object_description['object_description_name']).'</span>';
+						$arr_html_fields['date'] .= '<span>/</span><span>'.strEscapeHTML(Labels::parseTextVariables($arr_use_object_description['object_description_name'])).'</span>';
 					}
 				}
 			} else {
@@ -1450,7 +1450,7 @@ class data_entry extends base_module {
 					$arr_html_fields['date_object_sub'] = '<input type="hidden" id="y:data_filter:lookup_type_object_sub_pick-0" name="'.$form_name.'[object_sub_date_object_sub_id]" value="'.$date_object_sub_id.'" />'
 						.'<input type="search" class="select" id="y:data_filter:select_type_object_sub-0" value="'.$str_date_object_sub_name.'" readonly="readonly" />';
 					
-					$arr_html_fields['date_chronology'] = '<textarea name="'.$form_name.'[object_sub_date_chronology]" placeholder="ChronoJSON">'.($arr_date_chronology ? value2JSON($arr_date_chronology, JSON_DEFAULT_ENCODE | JSON_PRETTY_PRINT) : '').'</textarea>';
+					$arr_html_fields['date_chronology'] = '<textarea name="'.$form_name.'[object_sub_date_chronology]" placeholder="ChronoJSON">'.strEscapeHTML($arr_date_chronology ? value2JSON($arr_date_chronology, JSON_DEFAULT_ENCODE | JSON_PRETTY_PRINT) : '').'</textarea>';
 					$arr_html_fields['date_chronology_create'] = '<input type="button" class="data add popup" id="y:data_entry:select_chronology-'.$type_id.'_'.$object_sub_details_id.'_'.$object_id.'" value="create" />';
 				} else {
 					unset($arr_date_options_select['object_sub'], $arr_date_options_select['chronology']);
@@ -1497,7 +1497,7 @@ class data_entry extends base_module {
 					}
 				}
 				
-				$arr_html_fields['location_geometry'] = '<textarea name="'.$form_name.'[object_sub_location_geometry]" placeholder="GeoJSON">'.($arr_location_geometry ? value2JSON($arr_location_geometry, JSON_DEFAULT_ENCODE | JSON_PRETTY_PRINT) : '').'</textarea>';
+				$arr_html_fields['location_geometry'] = '<textarea name="'.$form_name.'[object_sub_location_geometry]" placeholder="GeoJSON">'.strEscapeHTML($arr_location_geometry ? value2JSON($arr_location_geometry, JSON_DEFAULT_ENCODE | JSON_PRETTY_PRINT) : '').'</textarea>';
 				$arr_html_fields['location_create'] = '<input type="button" class="data add select_geometry" value="create" />';
 				
 				$arr_html_fields['location_latitude'] = '<input type="text" name="'.$form_name.'[object_sub_location_latitude]" value="'.$arr_location_geometry_point[1].'" placeholder="'.getLabel('lbl_latitude').'" /><label title="'.getLabel('lbl_latitude').'">λ</label>';
@@ -1520,14 +1520,14 @@ class data_entry extends base_module {
 				
 				if ($arr_object_sub_details['object_sub_details']['object_sub_details_location_ref_type_id_locked']) {
 					$location_ref_type_id = $arr_object_sub_details['object_sub_details']['object_sub_details_location_ref_type_id'];
-					$arr_html_fields['location_ref_type'] = '<span data-type="reference">'.Labels::parseTextVariables($arr_types[$location_ref_type_id]['name']).'</span>';
+					$arr_html_fields['location_ref_type'] = '<span data-type="reference">'.strEscapeHTML(Labels::parseTextVariables($arr_types[$location_ref_type_id]['name'])).'</span>';
 				} else {
 					$location_ref_type_id = ($arr_object_sub['object_sub_location_ref_type_id'] ?: $arr_object_sub_details['object_sub_details']['object_sub_details_location_ref_type_id']);
 					$arr_html_fields['location_ref_type'] = '<select name="'.$form_name.'[object_sub_location_ref_type_id]" id="y:data_filter:selector_object_sub_details-0" class="keep-state update_object_type clear_type_object">'.Labels::parseTextVariables(cms_general::createDropdown($arr_project_location_types, $location_ref_type_id)).'</select>';
 				}
 				if ($arr_object_sub_details['object_sub_details']['object_sub_details_location_ref_object_sub_details_id_locked']) {
 					$arr_location_object_sub_details = StoreType::getTypeObjectSubsDetails($location_ref_type_id);
-					$arr_html_fields['location_ref_object_sub_details'] = '<span data-type="reference" class="sub-name">'.Labels::parseTextVariables($arr_location_object_sub_details[$arr_object_sub_details['object_sub_details']['object_sub_details_location_ref_object_sub_details_id']]['object_sub_details_name']).'</span>';
+					$arr_html_fields['location_ref_object_sub_details'] = '<span data-type="reference" class="sub-name">'.strEscapeHTML(Labels::parseTextVariables($arr_location_object_sub_details[$arr_object_sub_details['object_sub_details']['object_sub_details_location_ref_object_sub_details_id']]['object_sub_details_name'])).'</span>';
 				} else {
 					$arr_location_object_sub_details = StoreType::getTypeObjectSubsDetails((($location_ref_type_id ?: key($arr_project_location_types))));
 					$arr_html_fields['location_ref_object_sub_details'] = '<select name="'.$form_name.'[object_sub_location_ref_object_sub_details_id]" class="keep-state">'.Labels::parseTextVariables(cms_general::createDropdown($arr_location_object_sub_details, ($arr_object_sub['object_sub_location_ref_object_sub_details_id'] ?: $arr_object_sub_details['object_sub_details']['object_sub_details_location_ref_object_sub_details_id']), false, 'object_sub_details_name', 'object_sub_details_id')).'</select>';
@@ -1538,16 +1538,16 @@ class data_entry extends base_module {
 					$use_object_sub_details_id = $arr_object_sub_details['object_sub_details']['object_sub_details_location_use_object_sub_details_id'];
 					$arr_use_object_sub_details = ($arr_type_set['type']['include_helpers']['object_sub_details'][$use_object_sub_details_id] ?? $arr_type_set['object_sub_details'][$use_object_sub_details_id]);
 					
-					$arr_html_fields['location_object'] = '<span data-type="reference" class="sub-name">'.Labels::parseTextVariables($arr_use_object_sub_details['object_sub_details']['object_sub_details_name']).'</span><span data-type="reference">'.getLabel('lbl_location').'</span>';
+					$arr_html_fields['location_object'] = '<span data-type="reference" class="sub-name">'.strEscapeHTML(Labels::parseTextVariables($arr_use_object_sub_details['object_sub_details']['object_sub_details_name'])).'</span><span data-type="reference">'.getLabel('lbl_location').'</span>';
 				} else if ($arr_object_sub_details['object_sub_details']['object_sub_details_location_use_object_sub_description_id']) {
 					
-					$arr_html_fields['location_object'] = '<span data-type="reference" class="sub-name">'.Labels::parseTextVariables($arr_object_sub_details['object_sub_details']['object_sub_details_name']).'</span><span data-type="reference">'.Labels::parseTextVariables($arr_object_sub_details['object_sub_descriptions'][$arr_object_sub_details['object_sub_details']['object_sub_details_location_use_object_sub_description_id']]['object_sub_description_name']).'</span>';
+					$arr_html_fields['location_object'] = '<span data-type="reference" class="sub-name">'.strEscapeHTML(Labels::parseTextVariables($arr_object_sub_details['object_sub_details']['object_sub_details_name'])).'</span><span data-type="reference">'.strEscapeHTML(Labels::parseTextVariables($arr_object_sub_details['object_sub_descriptions'][$arr_object_sub_details['object_sub_details']['object_sub_details_location_use_object_sub_description_id']]['object_sub_description_name'])).'</span>';
 				} else if ($arr_object_sub_details['object_sub_details']['object_sub_details_location_use_object_description_id']) {
 					
 					$use_object_description_id = $arr_object_sub_details['object_sub_details']['object_sub_details_location_use_object_description_id'];
 					$arr_use_object_description = ($arr_type_set['type']['include_helpers']['object_descriptions'][$use_object_description_id] ?? $arr_type_set['object_descriptions'][$use_object_description_id]);
 					
-					$arr_html_fields['location_object'] = '<span data-type="reference">'.Labels::parseTextVariables($arr_use_object_description['object_description_name']).'</span>';
+					$arr_html_fields['location_object'] = '<span data-type="reference">'.strEscapeHTML(Labels::parseTextVariables($arr_use_object_description['object_description_name'])).'</span>';
 				} else if ($arr_object_sub_details['object_sub_details']['object_sub_details_location_use_object_id']) {
 					
 					$arr_html_fields['location_object'] = '<span data-type="reference">'.getLabel('lbl_object_self').'</span>';
@@ -1740,7 +1740,7 @@ class data_entry extends base_module {
 		$arr_html_fields = [];
 		$arr_html_fields['date_start_type'] = '<select name="'.$form_name.'[start][type]">'.cms_general::createDropdown(static::$arr_date_chronology_options, $str_date_start_type).'</select>';
 		
-		$arr_html_fields['date_start'] = '<input type="text" class="date" name="'.$form_name.'[date][start]" value="'.$arr_date_chronology['start']['start']['date_value'].'" />';
+		$arr_html_fields['date_start'] = '<input type="text" class="date" name="'.$form_name.'[date][start]" value="'.strEscapeHTML($arr_date_chronology['start']['start']['date_value']).'" />';
 				
 		$arr_html_fields['date_start_start_statement'] = static::createChronologyFields($form_name.'[start][start]', $arr_date_chronology['start']['start'], StoreType::DATE_START_START, $arr_chronology_options, $type_id, $arr_project_date_types);
 		$arr_html_fields['date_start_end_statement'] = static::createChronologyFields($form_name.'[start][end]', $arr_date_chronology['start']['end'], StoreType::DATE_START_END, $arr_chronology_options, $type_id, $arr_project_date_types);
@@ -1753,7 +1753,7 @@ class data_entry extends base_module {
 			
 			$arr_html_fields['date_end_type'] = '<select name="'.$form_name.'[end][type]">'.cms_general::createDropdown(static::$arr_date_chronology_options, $str_date_end_type).'</select>';
 			
-			$arr_html_fields['date_end'] = '<input type="text" class="date" name="'.$form_name.'[date][end]" value="'.$arr_date_chronology['end']['end']['date_value'].'" />';
+			$arr_html_fields['date_end'] = '<input type="text" class="date" name="'.$form_name.'[date][end]" value="'.strEscapeHTML($arr_date_chronology['end']['end']['date_value']).'" />';
 			$arr_html_fields['date_end'] .= '<input type="checkbox" title="'.getLabel('inf_date_end_infinite').'" name="'.$form_name.'[date][end_infinite]" value="1"'.($arr_date_chronology['end']['end']['date_value'] == '∞' ? ' checked="checked"' : '').' />';
 		
 			$arr_html_fields['date_end_start_statement'] = static::createChronologyFields($form_name.'[end][start]', $arr_date_chronology['end']['start'], StoreType::DATE_END_START, $arr_chronology_options, $type_id, $arr_project_date_types);
@@ -1836,7 +1836,7 @@ class data_entry extends base_module {
 				'<select name="'.$form_name.'[date_direction]">'.cms_general::createDropdown(StoreType::getTimeDirections(), $str_date_direction).'</select>'
 				.($arr_date_value_options ? '<select name="'.$form_name.'[date_value_type]">'.cms_general::createDropdown($arr_date_value_options, $str_date_value_type).'</select>' : ''),
 			'date_value' =>
-				'<input type="text" class="date" name="'.$form_name.'[date_value]" value="'.$arr_statement['date_value'].'" />'
+				'<input type="text" class="date" name="'.$form_name.'[date_value]" value="'.strEscapeHTML($arr_statement['date_value']).'" />'
 		];
 		
 		if ($arr_options['reference']) {
@@ -1993,10 +1993,10 @@ class data_entry extends base_module {
 					
 					$return .= '<fieldset><legend>'.getLabel('lbl_reference').'</legend>
 						<ul><li>
-							<label>'.$arr_types[$ref_type_id]['name'].'</label>
+							<label>'.strEscapeHTML(Labels::parseTextVariables($arr_types[$ref_type_id]['name'])).'</label>
 							<ul>';
 								foreach ($arr_source_objects as $arr_source_object) {
-									$return .= '<li>'.$arr_type_object_names[$arr_source_object[$type.'_source_ref_object_id']].($arr_source_object[$type.'_source_link'] ? ' - '.$arr_source_object[$type.'_source_link'] : '').'</li>';
+									$return .= '<li>'.$arr_type_object_names[$arr_source_object[$type.'_source_ref_object_id']].($arr_source_object[$type.'_source_link'] ? ' - '.strEscapeHTML($arr_source_object[$type.'_source_link']) : '').'</li>';
 								}		
 							$return .= '</ul>
 						</li></ul>
@@ -2028,7 +2028,7 @@ class data_entry extends base_module {
 						
 						foreach ($arr_users as $arr_user) {
 							
-							Labels::setVariable('name', '<span class="user-name">'.$arr_user['name'].'</span>');
+							Labels::setVariable('name', '<span class="user-name">'.strEscapeHTML($arr_user['name']).'</span>');
 							$num_date = strtotime($arr_user['date']);
 							Labels::setVariable('date', '<span title="'.date('Y-m-d H:i:s', $num_date).'">'.date('d-m-Y', $num_date).'</span>');
 							
@@ -2046,7 +2046,7 @@ class data_entry extends base_module {
 						
 						foreach ($storage->getTypeObjectVersions() as $version => $arr_object) {
 							
-							$str_value = '<div>'.($arr_object['object_name_plain'] ?: '<em>'.getLabel('lbl_none').'</em>').'</div>';
+							$str_value = '<div>'.(strEscapeHTML($arr_object['object_name_plain']) ?: '<em>'.getLabel('lbl_none').'</em>').'</div>';
 
 							$str_value .= $func_create_version_user($arr_version_users[$version]);
 							
@@ -2329,8 +2329,8 @@ class data_entry extends base_module {
 			];
 		}
 		
-		$arr_feedback = [$type_id => $arr_filter] + (SiteStartEnvironment::getFeedback('data_view_filter') ?: []);
-		SiteEndEnvironment::setFeedback('data_view_filter', $arr_feedback, true);
+		$arr_feedback = [$type_id => $arr_filter] + (SiteStartEnvironment::getFeedbackSigned('data_view_filter') ?: []);
+		SiteEndEnvironment::setFeedbackSigned('data_view_filter', $arr_feedback);
 		
 		$return = '<div class="merge">
 			<section class="info attention">
@@ -2359,8 +2359,8 @@ class data_entry extends base_module {
 		$arr_type_set = StoreType::getTypeSet($type_id);
 		$arr_type_set_flat = StoreType::getTypeSetFlat($type_id, ['purpose' => 'select']);
 		
-		$arr_feedback = [$type_id => $arr_filter] + (SiteStartEnvironment::getFeedback('data_view_filter') ?: []);
-		SiteEndEnvironment::setFeedback('data_view_filter', $arr_feedback, true);
+		$arr_feedback = [$type_id => $arr_filter] + (SiteStartEnvironment::getFeedbackSigned('data_view_filter') ?: []);
+		SiteEndEnvironment::setFeedbackSigned('data_view_filter', $arr_feedback);
 
 		$arr_find_change = ($_SESSION['data_entry']['find_change'][$type_id] ?: []);
 		
@@ -5230,7 +5230,7 @@ class data_entry extends base_module {
 				
 				if ($object_sub_details_id == 'all') {
 					
-					$arr_data[] = ($arr_object_sub_details_self['object_sub_details_type_id'] ? '<span class="icon" data-category="direction" title="'.getLabel('lbl_referenced').'">'.getIcon('leftright-right').'</span><span>'.Labels::parseTextVariables($arr_types[$arr_object_sub_details_self['object_sub_details_type_id']]['name']).'</span> ' : '').'<span class="sub-name">'.Labels::parseTextVariables($arr_object_sub_details_self['object_sub_details_name']).'</span>';
+					$arr_data[] = ($arr_object_sub_details_self['object_sub_details_type_id'] ? '<span class="icon" data-category="direction" title="'.getLabel('lbl_referenced').'">'.getIcon('leftright-right').'</span><span>'.strEscapeHTML(Labels::parseTextVariables($arr_types[$arr_object_sub_details_self['object_sub_details_type_id']]['name'])).'</span> ' : '').'<span class="sub-name">'.strEscapeHTML(Labels::parseTextVariables($arr_object_sub_details_self['object_sub_details_name'])).'</span>';
 					$count++;
 					
 					$count += 4;

@@ -841,3 +841,7 @@ Settings::set('visual_settings_map_layers', [[
 	'opacity' => 1,
 ]]);
 ```
+
+## VERSION 8.6.1
+
+Update 1100CC to 10.10.1 ([1100CC UPDATE](https://github.com/LAB1100/1100CC/blob/master/UPDATE.md)).

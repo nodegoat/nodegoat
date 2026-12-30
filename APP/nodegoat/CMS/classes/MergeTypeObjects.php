@@ -570,7 +570,7 @@ class MergeTypeObjects extends StoreTypeObjects {
 				case 'object_sub_date_chronology_cycle':
 					$arr_type_object_values[$arr['type_id']][$arr['id']]['object_subs'][$arr['object_sub_id']]['object_sub_date_chronology_cycle'] = true;
 					break;
-				case 'object_sub_date_span_cycle';
+				case 'object_sub_date_span_cycle':
 					$arr_type_object_values[$arr['type_id']][$arr['id']]['object_subs'][$arr['object_sub_id']]['object_sub_date_span_cycle'] = true;
 					break;
 				case 'object_sub_location':

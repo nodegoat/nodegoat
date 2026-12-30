@@ -142,7 +142,7 @@ class PublishInstanceProject {
 		
 		$this->str_title = Labels::parseTextVariables($this->arr_project['project']['name']);
 		
-		Labels::setVariable('project', $this->arr_project['project']['name']);
+		Labels::setVariable('project', strEscapeHTML($this->arr_project['project']['name']));
 		status(getLabel('msg_publish_instance_generating'), false, getLabel('msg_wait'), ['identifier' => SiteStartEnvironment::getSessionID(true).'publish_instance', 'duration' => 1000, 'persist' => true]);
 		
 		$graph = new CreateProjectOverviewGraph(false, $this->project_id);
@@ -329,7 +329,7 @@ class PublishInstanceProject {
 	public function getBody() {
 
 		$str_svg_logo = FileStore::getDataURL(DIR_ROOT_SITE.DIR_CSS.'images/nodegoat.svg');
-		$str_date = date('Y-m-d H:i:s', (!is_integer($this->arr_instance['date']) ? strtotime($this->arr_instance['date']) : $this->arr_instance['date']));
+		$str_date = date('Y-m-d H:i:s', (!is_int($this->arr_instance['date']) ? strtotime($this->arr_instance['date']) : $this->arr_instance['date']));
 		
 		$str_info = '<span>'.getLabel('lbl_instance').': '.SERVER_NAME.'</span><span>'.getLabel('lbl_published').': '.$str_date.'</span>';
 		
@@ -499,7 +499,7 @@ class PublishInstanceProject {
 	
 	public function getDocument1100CC($arr_settings = []) {
 		
-		$str_date = date('c', (!is_integer($this->arr_instance['date']) ? strtotime($this->arr_instance['date']) : $this->arr_instance['date']));
+		$str_date = date('c', (!is_int($this->arr_instance['date']) ? strtotime($this->arr_instance['date']) : $this->arr_instance['date']));
 		
 		$this->setContained(false);
 		

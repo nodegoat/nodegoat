@@ -251,7 +251,7 @@ class ResourceExternal {
 			$str_query = trim($str_query);
 		}
 		
-		Labels::setVariable('resource_name', $this->arr_resource['name']);
+		Labels::setVariable('resource_name', strEscapeHTML($this->arr_resource['name']));
 		Labels::setVariable('seconds', $this->num_timeout);
 		if ($this->do_iteration) {
 			Labels::setVariable('request_info', '#'.$this->num_requests);
@@ -1035,18 +1035,41 @@ class ResourceExternal {
 		}
 	}
 		
+	public static function formatToHTMLValue($str_value, $do_urls = true) {
+		
+		$is_html = FormatHTML::test((string)$str_value);
+		$str_html = ($is_html ? $str_value : strEscapeHTML($str_value));
+		
+		if ($do_urls) {
+			$str_html = FormatTags::formatURLs($str_html);
+		}
+		
+		if (!$is_html) {
+			return $str_html;
+		}
+		
+		$arr_sanitise = FormatHTML::getSanitationValues();
+		unset($arr_sanitise['attributes']['id']); // Could address a command
+		
+		$format = new FormatHTML($str_html, false);
+		$format->addSanitationValues($arr_sanitise, true);
+		$format->sanitise();
+		
+		return $format->getHTML();
+	}
+	
 	public static function formatToFormValueFilter($type, $value, $name, $arr_type_options = false) {
 	
 		switch ($type) {
 			case 'integer':
 				$value = (is_array($value) ? $value : ['value' => $value]);
-				$format = '<input type="number" name="'.$name.'[value]" value="'.$value['value'].'" />';
+				$format = '<input type="number" name="'.$name.'[value]" value="'.strEscapeHTML($value['value']).'" />';
 				break;
 			case 'text':
 			case '':
 			default:
 				$value = (is_array($value) ? $value : ['value' => $value]);
-				$format = '<input type="text" name="'.$name.'[value]" value="'.$value['value'].'" />';
+				$format = '<input type="text" name="'.$name.'[value]" value="'.strEscapeHTML($value['value']).'" />';
 				break;
 		}
 		

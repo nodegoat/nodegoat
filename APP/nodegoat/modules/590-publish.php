@@ -66,7 +66,7 @@ class publish extends base_module {
 			$arr_instance_project['date'] = $str_date;
 			SiteEndEnvironment::setModuleVariables($this->mod_id, [$str_date], false);
 		}
-		$str_date = date('YmdHis', (!is_integer($arr_instance_project['date']) ? strtotime($arr_instance_project['date']) : $arr_instance_project['date']));
+		$str_date = date('YmdHis', (!is_int($arr_instance_project['date']) ? strtotime($arr_instance_project['date']) : $arr_instance_project['date']));
 
 		$publish = new StorePublishInstances();
 		

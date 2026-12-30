@@ -113,7 +113,7 @@ class data_view extends base_module {
 				
 			if ($arr_version_user[StoreTypeObjects::VERSION_NEW]) {
 				
-				Labels::setVariable('name', '<span class="user-name">'.$arr_version_user[StoreTypeObjects::VERSION_NEW]['name'].'</span>');
+				Labels::setVariable('name', '<span class="user-name">'.strEscapeHTML($arr_version_user[StoreTypeObjects::VERSION_NEW]['name']).'</span>');
 				Labels::setVariable('date', date('d-m-Y', strtotime($arr_version_user[StoreTypeObjects::VERSION_NEW]['date'])));
 				$str_version = Response::addParseDelay(getLabel('inf_added_by_on'), 'strEscapeHTML');
 			}
@@ -234,7 +234,7 @@ class data_view extends base_module {
 								continue;
 							}
 							
-							$str_name = Labels::parseTextVariables($arr_object_sub_description['object_sub_description_name']);
+							$str_name = strEscapeHTML(Labels::parseTextVariables($arr_object_sub_description['object_sub_description_name']));
 									
 							$arr_columns[] = '<th class="limit'.($num_column == 0 ? ' max' : '').($arr_object_sub_description['object_sub_description_value_type'] == 'date' ? ' date' : '').'">'.($arr_object_sub_description['object_sub_description_is_referenced'] ? '<span>'
 								.'<span class="icon" data-category="direction" title="'.getLabel('lbl_referenced').'">'.getIcon('leftright-right').'</span>'
@@ -306,7 +306,7 @@ class data_view extends base_module {
 					foreach ($arr_source_objects as $arr_source_object) {
 						
 						$str_object_name = ($arr_type_object_names[$arr_source_object['object_source_ref_object_id']] ?? '');
-						$str_html = '<p>'.self::createTypeObjectLink($ref_type_id, $arr_source_object['object_source_ref_object_id'], $arr_type_object_names[$arr_source_object['object_source_ref_object_id']]).($arr_source_object['object_source_link'] ? ' - '.$arr_source_object['object_source_link'] : '').'</p>';
+						$str_html = '<p>'.self::createTypeObjectLink($ref_type_id, $arr_source_object['object_source_ref_object_id'], $arr_type_object_names[$arr_source_object['object_source_ref_object_id']]).($arr_source_object['object_source_link'] ? ' - '.strEscapeHTML($arr_source_object['object_source_link']) : '').'</p>';
 
 						$arr_collect_type_object_names[$ref_type_id]['name'][] = $arr_collect_type_object_names['all']['name'][] = strip_tags($str_object_name);
 						$arr_collect_type_object_names[$ref_type_id]['html'][] = $arr_collect_type_object_names['all']['html'][] = $str_html;
@@ -321,7 +321,7 @@ class data_view extends base_module {
 					$arr_html_tabs['content'][] = '<div>
 						'.implode('', $arr_collect_type_object_names[$ref_type_id]['html']).'
 					</div>';
-					$arr_html_tabs['links'][] = '<li><a href="#">'.$arr_types_all[$ref_type_id]['name'].'</a></li>';
+					$arr_html_tabs['links'][] = '<li><a href="#">'.strEscapeHTML(Labels::parseTextVariables($arr_types_all[$ref_type_id]['name'])).'</a></li>';
 				}
 				if ($arr_collect_type_object_names) {
 					
@@ -912,7 +912,7 @@ class data_view extends base_module {
 					if (isset($arr_object_reference['object']['object_sources'])) {
 						
 						$return_tab .= '<fieldset><legend><span class="dynamic-references-name">'.getLabel('lbl_source').'</span></legend><ul>
-							<li>'.Labels::parseTextVariables(cms_general::createSelectorList([['name' => '<span>'.$arr_reference_type_set['type']['name'].'</span>', 'id' => $object_id]], 'object_sources', 'all')).'</li>
+							<li>'.Labels::parseTextVariables(cms_general::createSelectorList([['name' => '<span>'.strEscapeHTML($arr_reference_type_set['type']['name']).'</span>', 'id' => $object_id]], 'object_sources', 'all')).'</li>
 						</ul></fieldset>';
 					}
 					
@@ -934,13 +934,13 @@ class data_view extends base_module {
 
 							if (!empty($arr_reference['count'])) {
 								
-								$html_name = '<span'.($arr_object_description['object_description_is_dynamic'] ? ' class="dynamic-references-name"' : '').'>'.$arr_object_description['object_description_name'].'</span>';
+								$html_name = '<span'.($arr_object_description['object_description_is_dynamic'] ? ' class="dynamic-references-name"' : '').'>'.strEscapeHTML($arr_object_description['object_description_name']).'</span>';
 								
 								$arr_select['self'][] = ['id' => $object_description_id, 'name' => $html_name];
 							}
 							if (!empty($arr_reference['object_definition_sources']['count'])) {
 								
-								$html_name = '<span>'.$arr_object_description['object_description_name'].'</span>';
+								$html_name = '<span>'.strEscapeHTML($arr_object_description['object_description_name']).'</span>';
 								
 								$arr_select['sources'][] = ['id' => $object_description_id, 'name' => $html_name];
 							}
@@ -975,7 +975,7 @@ class data_view extends base_module {
 								continue;
 							}
 							
-							$html_name_object_sub_details = '<span class="sub-name">'.$arr_object_sub_details['object_sub_details']['object_sub_details_name'].'</span>';
+							$html_name_object_sub_details = '<span class="sub-name">'.strEscapeHTML($arr_object_sub_details['object_sub_details']['object_sub_details_name']).'</span>';
 							
 							if (!empty($arr_object_sub['object_sub']['object_sub_location']['count'])) {
 								
@@ -1002,13 +1002,13 @@ class data_view extends base_module {
 
 									if (!empty($arr_reference['count'])) {
 										
-										$html_name = $html_name_object_sub_details.' <span'.($arr_object_sub_description['object_sub_description_is_dynamic'] ? ' class="dynamic-references-name"' : '').'>'.$arr_object_sub_description['object_sub_description_name'].'</span>';
+										$html_name = $html_name_object_sub_details.' <span'.($arr_object_sub_description['object_sub_description_is_dynamic'] ? ' class="dynamic-references-name"' : '').'>'.strEscapeHTML($arr_object_sub_description['object_sub_description_name']).'</span>';
 										
 										$arr_select['descriptions']['self'][] = ['id' => $object_sub_description_id, 'name' => '<span>'.$html_name.'</span>'];
 									}
 									if (!empty($arr_reference['object_sub_definition_sources']['count'])) {
 										
-										$html_name = $html_name_object_sub_details.' <span>'.$arr_object_sub_description['object_sub_description_name'].'</span>';
+										$html_name = $html_name_object_sub_details.' <span>'.strEscapeHTML($arr_object_sub_description['object_sub_description_name']).'</span>';
 										
 										$arr_select['descriptions']['sources'][] = ['id' => $object_sub_description_id, 'name' => '<span>'.$html_name.'</span>'];
 									}
@@ -1232,7 +1232,7 @@ class data_view extends base_module {
 				continue;
 			}
 			
-			$str_name = Labels::parseTextVariables($arr_object_sub_description['object_sub_description_name']);
+			$str_name = strEscapeHTML(Labels::parseTextVariables($arr_object_sub_description['object_sub_description_name']));
 					
 			$arr_columns[] = '<th class="limit'.($num_column == 0 ? ' max' : '').($arr_object_sub_description['object_sub_description_value_type'] == 'date' ? ' date' : '').'">'.($arr_object_sub_description['object_sub_description_is_referenced'] ? '<span>'
 				.'<span class="icon" data-category="direction" title="'.getLabel('lbl_referenced').'">'.getIcon('leftright-right').'</span>'
@@ -1448,8 +1448,8 @@ class data_view extends base_module {
 						$return_tab .= self::createViewTypeObject($type_id, current($arr_object_ids));
 					} else {
 						
-						$arr_feedback = [$type_id => ['objects' => $arr_object_ids]] + (SiteStartEnvironment::getFeedback('data_view_filter') ?: []);
-						SiteEndEnvironment::setFeedback('data_view_filter', $arr_feedback, true);
+						$arr_feedback = [$type_id => ['objects' => $arr_object_ids]] + (SiteStartEnvironment::getFeedbackSigned('data_view_filter') ?: []);
+						SiteEndEnvironment::setFeedbackSigned('data_view_filter', $arr_feedback);
 		
 						$return_tab .= self::createViewTypeObjects($type_id, ['session' => true]);
 					}
@@ -1503,9 +1503,39 @@ class data_view extends base_module {
 			
 			$filter->setFilter(['objects' => $object_id, 'object_subs' => $sub_object_id], true);
 			
+			if ($_SESSION['NODEGOAT_CLEARANCE'] < NODEGOAT_CLEARANCE_UNDER_REVIEW) {
+				
+				$arr_use_project_ids = array_keys($arr_project['use_projects']);
+				
+				if ($arr_project_type['type_filter_id']) {
+					
+					$arr_project_filters = cms_nodegoat_custom_projects::getProjectTypeFilters($_SESSION['custom_projects']['project_id'], false, false, $arr_project_type['type_filter_id'], true, $arr_use_project_ids);
+					$filter->setFilter(FilterTypeObjects::convertFilterInput($arr_project_filters['object']), $arr_project_type['type_filter_object_subs']);
+				}
+				
+				$cur_type_id = $arr_type_set['object_sub_details'][$object_sub_details_id]['object_sub_details']['object_sub_details_type_id']; // Cross-referenced sub-object
+				
+				if ($cur_type_id && $arr_project['types'][$cur_type_id]['type_filter_id']) {
+					
+					$arr_project_filters = cms_nodegoat_custom_projects::getProjectTypeFilters($_SESSION['custom_projects']['project_id'], false, false, $arr_project['types'][$cur_type_id]['type_filter_id'], true, $arr_use_project_ids);
+					
+					$arr_filter_referenced_object_sub_details = [];
+					$arr_filter_referenced_object_sub_details['object_filter'][]['object_subs'][$object_sub_details_id]['object_sub_referenced'][] = FilterTypeObjects::convertFilterInput($arr_project_filters['object']);
+					
+					$filter->setFilter($arr_filter_referenced_object_sub_details, true);
+				}
+			}
+			
 			$arr_object_set = current($filter->init());
+			$arr_object_sub = ($arr_object_set['object_subs'][$sub_object_id] ?? null);
+			
+			if (!$arr_object_sub || (string)$arr_object_sub['object_sub']['object_sub_details_id'] !== (string)$object_sub_details_id) { // Has to be the sub-object that is checked above
+				
+				$this->html = '<section class="info">'.getLabel('msg_not_available').'</section>';
+				return;
+			}
 	
-			$this->html = self::createTypeObjectSub($type_id, $object_id, $arr_object_set['object_subs'][$sub_object_id]);
+			$this->html = self::createTypeObjectSub($type_id, $object_id, $arr_object_sub);
 		}
 		
 		if ($method == "view_type_referenced_object") { 
@@ -1745,7 +1775,7 @@ class data_view extends base_module {
 						
 			if ($option_session) {
 				
-				$arr_feedback = (SiteStartEnvironment::getFeedback('data_view_filter') ?: []);
+				$arr_feedback = (SiteStartEnvironment::getFeedbackSigned('data_view_filter') ?: []);
 				
 				if ($arr_feedback[$type_id]) {
 					
@@ -2254,7 +2284,7 @@ class data_view extends base_module {
 				
 				if ($e->getTroubleSuppress() != LOG_SYSTEM) {
 					
-					Labels::setVariable('resource_name', $arr_resource['name']);
+					Labels::setVariable('resource_name', strEscapeHTML($arr_resource['name']));
 					error(getLabel('msg_external_resource_error_parse').' '.$e->getTroubleMessage(), TROUBLE_ERROR, LOG_CLIENT, null, $e); // Make notice
 				}
 				
@@ -2276,14 +2306,14 @@ class data_view extends base_module {
 				if ($str_mode == 'select') {
 					$arr_data[] = '<input name="uri" value="'.strEscapeHTML($arr_result['uri']).'" type="radio" />';
 				}
-				$arr_data[] = (FormatHTML::test($arr_result['label']) ? $arr_result['label'] : strEscapeHTML($arr_result['label']));
-				$arr_data[] = FormatTags::formatURLs($arr_result['uri']);
+				$arr_data[] = ResourceExternal::formatToHTMLValue($arr_result['label'], false);
+				$arr_data[] = ResourceExternal::formatToHTMLValue($arr_result['uri']);
 				
 				foreach ($arr_values as $name => $value) {
 					
 					$str_result = $arr_result[$name];
 					
-					$arr_data[] = ($str_result ? FormatTags::formatURLs($str_result) : '');
+					$arr_data[] = ($str_result ? ResourceExternal::formatToHTMLValue($str_result) : '');
 				}
 				
 				$arr_output['data'][] = $arr_data;

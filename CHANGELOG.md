@@ -134,4 +134,8 @@ Initial release.
 * Visualisation social: Graph rendering now supports rendering the required dynamics of multi-modality/time/Conditions above 100000 nodes and 1 million edges on any decent client.
 * Various fixes and tweaks.
 
+## VERSION 8.6.1
+
+* Various fixes, vulnerability patch, and general hardening, pre-8.7 release.
+
 ## VERSION x.x

@@ -279,7 +279,7 @@ class data_linked_data extends base_module {
 					</li>
 					<li>
 						<label>'.getLabel('lbl_description').'</label>
-						<div><textarea name="description" >'.$arr_conversion['description'].'</textarea></div>
+						<div><textarea name="description" >'.strEscapeHTML($arr_conversion['description']).'</textarea></div>
 					</li>
 					<li>
 						<label></label>
@@ -288,7 +288,7 @@ class data_linked_data extends base_module {
 					<li>
 						<label>INPUT =</label>
 						<div>'
-							.'<textarea name="input_placeholder">'.($arr_conversion['input_placeholder'] ?: '').'</textarea>'
+							.'<textarea name="input_placeholder">'.strEscapeHTML($arr_conversion['input_placeholder'] ?: '').'</textarea>'
 						.'</div>
 					</li>
 					<li>
@@ -638,7 +638,7 @@ class data_linked_data extends base_module {
 				$func_parse_arr($arr);
 			} catch (Exception $e) {
 				
-				Labels::setVariable('resource_name', $value['name']);
+				Labels::setVariable('resource_name', strEscapeHTML($value['name']));
 				error(getLabel('msg_external_resource_error_parse'), TROUBLE_ERROR, LOG_CLIENT, false, $e); // Make notice
 			}
 			
@@ -674,8 +674,8 @@ class data_linked_data extends base_module {
 				$arr_data = [];
 				
 				$arr_data['id'] = 'x:data_linked_data:id-'.$arr_row['id']."";
-				$arr_data[] = $arr_row['name'];
-				$arr_data[] = $arr_row['protocol'];
+				$arr_data[] = strEscapeHTML($arr_row['name']);
+				$arr_data[] = strEscapeHTML($arr_row['protocol']);
 				$arr_data[] = '<input type="button" class="data edit" value="edit" /><input type="button" class="data msg del" value="del" />';
 				
 				$arr_datatable['output']['data'][] = $arr_data;
@@ -702,8 +702,8 @@ class data_linked_data extends base_module {
 				$arr_data = [];
 				
 				$arr_data['id'] = 'x:data_linked_data:conversion_id-'.$arr_row['id']."";
-				$arr_data[] = $arr_row['name'];
-				$arr_data[] = $arr_row['output_placeholder'];
+				$arr_data[] = strEscapeHTML($arr_row['name']);
+				$arr_data[] = strEscapeHTML($arr_row['output_placeholder']);
 				$arr_data[] = '<input type="button" class="data edit edit_conversion" value="edit" /><input type="button" class="data msg del del_conversion" value="del" />';
 				
 				$arr_datatable['output']['data'][] = $arr_data;

@@ -958,14 +958,14 @@ class toolbar extends base_module {
 			return;
 		}
 		
-		SiteEndEnvironment::setFeedback('filter', $arr_filters, true);
+		SiteEndEnvironment::setFeedbackSigned('filter', $arr_filters);
 		
 		self::checkFilters();
 	}
 	
 	public static function getFilter($do_selected = true) {
 		
-		$arr = SiteStartEnvironment::getFeedback('filter');
+		$arr = SiteStartEnvironment::getFeedbackSigned('filter');
 		$arr = ($arr ?: []);
 		
 		if ($do_selected) {

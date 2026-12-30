@@ -332,8 +332,8 @@ class StoreTypeObjects {
 						
 						if ($res->getRowCount()) {
 							
-							Labels::setVariable('value', (is_array($arr_value_find) ? implode(' / ', $arr_value_find) : $arr_value_find));
-							Labels::setVariable('field', Labels::parseTextVariables($arr_object_description['object_description_name']));
+							Labels::setVariable('value', strEscapeHTML(is_array($arr_value_find) ? implode(' / ', $arr_value_find) : $arr_value_find));
+							Labels::setVariable('field', strEscapeHTML(Labels::parseTextVariables($arr_object_description['object_description_name'])));
 							error(getLabel('msg_object_definition_not_unique'));
 						}
 					}
@@ -350,7 +350,7 @@ class StoreTypeObjects {
 						continue;						
 					}
 					
-					Labels::setVariable('field', Labels::parseTextVariables($arr_object_description['object_description_name']));
+					Labels::setVariable('field', strEscapeHTML(Labels::parseTextVariables($arr_object_description['object_description_name'])));
 					error(getLabel('msg_object_definition_is_required'));
 				}
 			}
@@ -1690,7 +1690,7 @@ class StoreTypeObjects {
 						continue;						
 					}
 					
-					Labels::setVariable('field', Labels::parseTextVariables($arr_object_sub_description['object_sub_description_name']));
+					Labels::setVariable('field', strEscapeHTML(Labels::parseTextVariables($arr_object_sub_description['object_sub_description_name'])));
 					error(getLabel('msg_object_definition_is_required'));
 				}
 			}
@@ -2770,7 +2770,7 @@ class StoreTypeObjects {
 				
 				$arr_type_object_names = FilterTypeObjects::getTypeObjectNames($this->type_id, $arr_check['object_id'], false);
 				Labels::setVariable('object', current($arr_type_object_names));
-				Labels::setVariable('user', $arr_user['name']);
+				Labels::setVariable('user', strEscapeHTML($arr_user['name']));
 				
 				$this->arr_lock_errors[$arr_check['object_id']] = getLabel(($type == 2 ? 'msg_object_locked_discussion' : 'msg_object_locked'), 'L', true);
 			} else if ($arr_check['identifier'] != $key) { // Locked by self
@@ -2867,7 +2867,7 @@ class StoreTypeObjects {
 				
 				$arr_type_object_names = FilterTypeObjects::getTypeObjectNames($this->type_id, $this->object_id, false);
 				Labels::setVariable('object', current($arr_type_object_names));
-				Labels::setVariable('user', $arr_user['name']);
+				Labels::setVariable('user', strEscapeHTML($arr_user['name']));
 				
 				error(getLabel(($type == 2 ? 'msg_object_locked_discussion' : 'msg_object_locked'), 'L', true), TROUBLE_ERROR, LOG_CLIENT);
 			} else if ($arr_check['identifier'] != $key) { // Locked by self
@@ -3114,7 +3114,7 @@ class StoreTypeObjects {
 				".$sql_select_value.",
 				nodegoat_to_def.version, nodegoat_to_def.active
 					FROM ".DB::getTable('DATA_NODEGOAT_TYPE_OBJECT_DEFINITIONS').StoreType::getValueTypeTable($arr_object_description['object_description_value_type'])." nodegoat_to_def
-				WHERE nodegoat_to_def.object_id = ".DBStatement::assign('object_id', 'i')." AND nodegoat_to_def.object_description_id = ".$object_description_id."
+				WHERE nodegoat_to_def.object_id = ".DBStatement::assign('object_id', 'i')." AND nodegoat_to_def.object_description_id = ".(int)$object_description_id."
 				ORDER BY nodegoat_to_def.version DESC, nodegoat_to_def.identifier ASC
 			");
 			
@@ -3333,7 +3333,7 @@ class StoreTypeObjects {
 				".$sql_select_value.",
 				nodegoat_tos_def.version, nodegoat_tos_def.active
 					FROM ".DB::getTable('DATA_NODEGOAT_TYPE_OBJECT_SUB_DEFINITIONS').StoreType::getValueTypeTable($arr_object_sub_description['object_sub_description_value_type'])." nodegoat_tos_def
-				WHERE nodegoat_tos_def.object_sub_id = ".DBStatement::assign('object_sub_id', 'i')." AND nodegoat_tos_def.object_sub_description_id = ".$object_sub_description_id."
+				WHERE nodegoat_tos_def.object_sub_id = ".DBStatement::assign('object_sub_id', 'i')." AND nodegoat_tos_def.object_sub_description_id = ".(int)$object_sub_description_id."
 				ORDER BY nodegoat_tos_def.version DESC
 			");
 			
@@ -3485,7 +3485,7 @@ class StoreTypeObjects {
 		$res = DB::query("SELECT nodegoat_to_def_ver.version, nodegoat_to_def_ver.date, nodegoat_to_def_ver.system_object_id, u.id, u.name
 				FROM ".DB::getTable('DATA_NODEGOAT_TYPE_OBJECT_DEFINITION_VERSION')." nodegoat_to_def_ver
 				LEFT JOIN ".DB::getTable('TABLE_USERS')." u ON (u.id = nodegoat_to_def_ver.user_id)
-			WHERE nodegoat_to_def_ver.object_id = ".$this->object_id." AND nodegoat_to_def_ver.object_description_id = ".$object_description_id."
+			WHERE nodegoat_to_def_ver.object_id = ".$this->object_id." AND nodegoat_to_def_ver.object_description_id = ".(int)$object_description_id."
 			ORDER BY CASE
 				WHEN nodegoat_to_def_ver.version = ".static::VERSION_NEW." THEN 1
 				ELSE nodegoat_to_def_ver.version
@@ -3513,7 +3513,7 @@ class StoreTypeObjects {
 		$res = DB::query("SELECT nodegoat_tos_ver.version, nodegoat_tos_ver.date, nodegoat_tos_ver.system_object_id, u.id, u.name
 				FROM ".DB::getTable('DATA_NODEGOAT_TYPE_OBJECT_SUB_VERSION')." nodegoat_tos_ver
 				LEFT JOIN ".DB::getTable('TABLE_USERS')." u ON (u.id = nodegoat_tos_ver.user_id)
-			WHERE nodegoat_tos_ver.object_sub_id = ".$object_sub_id."
+			WHERE nodegoat_tos_ver.object_sub_id = ".(int)$object_sub_id."
 			ORDER BY CASE
 				WHEN nodegoat_tos_ver.version = ".static::VERSION_NEW." THEN 1
 				ELSE nodegoat_tos_ver.version
@@ -3541,7 +3541,7 @@ class StoreTypeObjects {
 		$res = DB::query("SELECT nodegoat_tos_def_ver.version, nodegoat_tos_def_ver.date, nodegoat_tos_def_ver.system_object_id, u.id, u.name
 				FROM ".DB::getTable('DATA_NODEGOAT_TYPE_OBJECT_SUB_DEFINITION_VERSION')." nodegoat_tos_def_ver
 				LEFT JOIN ".DB::getTable('TABLE_USERS')." u ON (u.id = nodegoat_tos_def_ver.user_id)
-			WHERE nodegoat_tos_def_ver.object_sub_id = ".$object_sub_id." AND nodegoat_tos_def_ver.object_sub_description_id = ".$object_sub_description_id."
+			WHERE nodegoat_tos_def_ver.object_sub_id = ".(int)$object_sub_id." AND nodegoat_tos_def_ver.object_sub_description_id = ".(int)$object_sub_description_id."
 			ORDER BY CASE
 				WHEN nodegoat_tos_def_ver.version = ".static::VERSION_NEW." THEN 1
 				ELSE nodegoat_tos_def_ver.version

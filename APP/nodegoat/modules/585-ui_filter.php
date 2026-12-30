@@ -80,7 +80,7 @@ class ui_filter extends base_module {
 				$elm_select_types .= '<li>
 										<input id="type-'.$type_id.'-toggle" type="checkbox" data-type_id="'.$type_id.'"/>
 										<label for="type-'.$type_id.'-toggle">
-											<span class="type-name">'.Labels::parseLanguage($arr_types[$type_id]['name']).'</span><span class="icon">'.getIcon('close').'</span>
+											<span class="type-name">'.strEscapeHTML(Labels::parseLanguage($arr_types[$type_id]['name'])).'</span><span class="icon">'.getIcon('close').'</span>
 										</label>
 									</li>';
 			}

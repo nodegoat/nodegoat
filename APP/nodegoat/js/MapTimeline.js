@@ -319,7 +319,7 @@ function MapTimeline(element, PARENT, options) {
 			const elm_graph_name = document.createElement('dt');
 			elm_graphs_list_item.appendChild(elm_graph_name);
 			
-			const graph_name = obj_graph_options[id].name;
+			const graph_name = decodeHTMLSpecialChars(obj_graph_options[id].name);
 			const elm_graph_name_value = document.createTextNode(graph_name);
 			elm_graph_name.appendChild(elm_graph_name_value);
 			
@@ -2172,7 +2172,7 @@ function MapTimeline(element, PARENT, options) {
 				stage_graphs.fillStyle = color_text_label;
 				stage_graphs.textAlign = 'left';
 				stage_graphs.font = (size_text * num_resolution)+'px '+font_family; 
-				stage_graphs.fillText(arr_condition.label, text_x, text_y + (15 * num_resolution)); 
+				stage_graphs.fillText(stripHTMLTags(arr_condition.label), text_x, text_y + (15 * num_resolution)); 
 				
 				stage_graphs.restore();
 				

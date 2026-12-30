@@ -1033,7 +1033,7 @@ class CreateVisualisationPackage {
 				
 				foreach ($this->arr_type_sets as $type_id => $arr_type_set) {
 					
-					$this->arr_package_data['info']['types'][$arr_type_set['type']['id']] = ['name' => Labels::parseTextVariables($arr_type_set['type']['name'])];
+					$this->arr_package_data['info']['types'][$arr_type_set['type']['id']] = ['name' => strEscapeHTML(Labels::parseTextVariables($arr_type_set['type']['name']))];
 					$arr_types_found[$type_id] = $type_id;
 					
 					foreach ($arr_type_set['object_descriptions'] as $object_description_id => $arr_object_description) {
@@ -1050,7 +1050,7 @@ class CreateVisualisationPackage {
 						
 						if (!$is_mutable) {
 							
-							$this->arr_package_data['info']['object_descriptions'][$object_description_id] = ['object_description_ref_type_id' => $arr_object_description['object_description_ref_type_id'], 'object_description_name' => Labels::parseTextVariables($arr_object_description['object_description_name'])];
+							$this->arr_package_data['info']['object_descriptions'][$object_description_id] = ['object_description_ref_type_id' => $arr_object_description['object_description_ref_type_id'], 'object_description_name' => strEscapeHTML(Labels::parseTextVariables($arr_object_description['object_description_name']))];
 							
 							if ($arr_object_description['object_description_ref_type_id']) {
 								$arr_types_found[$arr_object_description['object_description_ref_type_id']] = $arr_object_description['object_description_ref_type_id'];
@@ -1061,7 +1061,7 @@ class CreateVisualisationPackage {
 							
 							foreach ((array)$this->arr_collect_info['types_found']['object_definition_'.$object_description_id] as $found_type_id) {
 								
-								$this->arr_package_data['info']['object_descriptions'][$object_description_id.'_'.$found_type_id] = ['object_description_ref_type_id' => $found_type_id, 'object_description_name' => Labels::parseTextVariables($arr_object_description['object_description_name'].' ('.$this->arr_types_all[$found_type_id]['name'].')')];
+								$this->arr_package_data['info']['object_descriptions'][$object_description_id.'_'.$found_type_id] = ['object_description_ref_type_id' => $found_type_id, 'object_description_name' => strEscapeHTML(Labels::parseTextVariables($arr_object_description['object_description_name'].' ('.$this->arr_types_all[$found_type_id]['name'].')'))];
 								$arr_types_found[$found_type_id] = $found_type_id;
 							}
 						}
@@ -1077,10 +1077,10 @@ class CreateVisualisationPackage {
 							continue;
 						}
 
-						$str_object_sub_details_name = Labels::parseTextVariables($arr_object_sub_details['object_sub_details']['object_sub_details_name']);
+						$str_object_sub_details_name = strEscapeHTML(Labels::parseTextVariables($arr_object_sub_details['object_sub_details']['object_sub_details_name']));
 						
 						$this->arr_package_data['info']['object_sub_details'][$arr_object_sub_details['object_sub_details']['object_sub_details_id']] = ['object_sub_details_name' => $str_object_sub_details_name];
-						$arr_legend['object_sub_details'][$object_sub_details_id] = '<span>'.Labels::parseTextVariables($arr_type_set['type']['name']).' </span><span class="sub-name">'.$str_object_sub_details_name.'</span>';
+						$arr_legend['object_sub_details'][$object_sub_details_id] = '<span>'.strEscapeHTML(Labels::parseTextVariables($arr_type_set['type']['name'])).' </span><span class="sub-name">'.$str_object_sub_details_name.'</span>';
 						
 						foreach ((array)$arr_object_sub_details['object_sub_descriptions'] as $object_sub_description_id => $arr_object_sub_description) {
 							
@@ -1096,7 +1096,7 @@ class CreateVisualisationPackage {
 						
 							if (!$is_mutable) {
 							
-								$this->arr_package_data['info']['object_sub_descriptions'][$object_sub_description_id] = ['object_sub_description_ref_type_id' => $arr_object_sub_description['object_sub_description_ref_type_id'], 'object_sub_description_name' => Labels::parseTextVariables($arr_object_sub_description['object_sub_description_name'])];
+								$this->arr_package_data['info']['object_sub_descriptions'][$object_sub_description_id] = ['object_sub_description_ref_type_id' => $arr_object_sub_description['object_sub_description_ref_type_id'], 'object_sub_description_name' => strEscapeHTML(Labels::parseTextVariables($arr_object_sub_description['object_sub_description_name']))];
 								
 								if ($arr_object_sub_description['object_sub_description_ref_type_id']) {
 									$arr_types_found[$arr_object_sub_description['object_sub_description_ref_type_id']] = $arr_object_sub_description['object_sub_description_ref_type_id'];
@@ -1107,7 +1107,7 @@ class CreateVisualisationPackage {
 								
 								foreach ((array)$this->arr_collect_info['types_found']['object_sub_definition_'.$object_sub_description_id] as $found_type_id) {
 									
-									$this->arr_package_data['info']['object_sub_descriptions'][$object_sub_description_id.'_'.$found_type_id] = ['object_sub_description_ref_type_id' => $found_type_id, 'object_sub_description_name' => Labels::parseTextVariables($arr_object_sub_description['object_sub_description_name'].' ('.$this->arr_types_all[$found_type_id]['name'].')')];
+									$this->arr_package_data['info']['object_sub_descriptions'][$object_sub_description_id.'_'.$found_type_id] = ['object_sub_description_ref_type_id' => $found_type_id, 'object_sub_description_name' => strEscapeHTML(Labels::parseTextVariables($arr_object_sub_description['object_sub_description_name'].' ('.$this->arr_types_all[$found_type_id]['name'].')'))];
 									$arr_types_found[$found_type_id] = $found_type_id;
 								}
 							}
@@ -1206,7 +1206,7 @@ class CreateVisualisationPackage {
 						$this->arr_package_data['legend']['types'][$type_id] = [
 							'color' => $str_color
 						];
-						$arr_html_legend['types'][$type_id] = '<div data-identifier="'.$type_id.'"><dt>'.Labels::parseTextVariables($this->arr_types_all[$type_id]['name']).'</dt><dd><span style="background-color: '.$str_color.';"></span></dd></div>';
+						$arr_html_legend['types'][$type_id] = '<div data-identifier="'.$type_id.'"><dt>'.strEscapeHTML(Labels::parseTextVariables($this->arr_types_all[$type_id]['name'])).'</dt><dd><span style="background-color: '.$str_color.';"></span></dd></div>';
 					}
 				}
 				
@@ -1250,7 +1250,7 @@ class CreateVisualisationPackage {
 					
 					$str_identifier = $arr_condition_setting['condition_identifier'];
 					
-					$str_label = $arr_condition_setting['condition_label'];
+					$str_label = strEscapeHTML($arr_condition_setting['condition_label']);
 					if (isset($this->arr_collect_info['conditions_found'][$str_identifier])) {
 						$str_label .= ($str_label ? ' ' : '').$this->arr_collect_info['conditions_found'][$str_identifier];
 					}

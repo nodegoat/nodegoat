@@ -18,7 +18,11 @@ class ui extends base_module {
 	
 	protected $arr_access = [
 		'data_filter' => [],
-		'data_view' => [],
+		'data_view' => [ // Relay what needs the Project of the Type
+			'data' => ['module' => 'ui'],
+			'data_object_sub_details' => ['module' => 'ui'],
+			'view_type_object_sub' => ['module' => 'ui']
+		],
 		'data_visualise' => [
 			'*' => false,
 			'visualise' => true,
@@ -33,6 +37,8 @@ class ui extends base_module {
 		'ui_data' => [],
 		'ui_selection' => []
 	];
+	
+	protected static $arr_type_project_ids = [];
 	
 	public function __construct() {
 		
@@ -110,7 +116,7 @@ class ui extends base_module {
 		}
 			
 		$return .= '<div class="header-info" data-public_user_interface_id="'.$public_user_interface_id.'">
-			<h1 class="a" id="y:ui:set_project-0">'.Labels::parseTextVariables($arr_public_user_interface['interface']['name']).'</h1>'.
+			<h1 class="a" id="y:ui:set_project-0">'.strEscapeHTML(Labels::parseTextVariables($arr_public_user_interface['interface']['name'])).'</h1>'.
 			$elm_info.
 		'</div>
 		<div class="fixed-view-container"></div>
@@ -236,7 +242,7 @@ class ui extends base_module {
 		}
 			
 		$return .= '<div class="header-info" data-public_user_interface_id="'.$public_user_interface_id.'" '.($arr_public_user_interface['interface']['settings']['show_device_location'] ? 'data-device_location="1"' : '').'>
-			<h1 class="a" id="y:ui:run_project-0">'.Labels::parseTextVariables($arr_public_user_interface['interface']['name']).'</h1>'.
+			<h1 class="a" id="y:ui:run_project-0">'.strEscapeHTML(Labels::parseTextVariables($arr_public_user_interface['interface']['name'])).'</h1>'.
 			$elm_info.
 		'</div>
 		<div class="fixed-view-container"></div>
@@ -386,7 +392,7 @@ class ui extends base_module {
 				$data_display_mode = $arr_start['types']['display_mode'];
 				ui::setPublicUserInterfaceModuleVars(['set' => 'types', 'id' => 'all', 'display_mode' => $data_display_mode]);
 			
-			} else if ($arr_start['mode'] == 'scenario' && $arr_start['scenario']['id'] && $arr_start['scenario']['display_mode']) {
+			} else if ($arr_start['mode'] == 'scenario' && $arr_start['scenario']['id'] && $arr_start['scenario']['display_mode'] && cms_nodegoat_custom_projects::getProjectTypeScenarios($public_user_interface_active_custom_project_id, false, false, $arr_start['scenario']['id'])) {
 
 				$start_scenario_id = $arr_start['scenario']['id'];
 				$data_display_mode = $arr_start['scenario']['display_mode'];
@@ -570,7 +576,7 @@ class ui extends base_module {
 			
 			foreach ((array)$arr_texts as $arr_text) {
 				
-				$arr_tag_tabs['links'][] = '<li><a href="#">'.Labels::parseTextVariables($arr_text['name']).'</a></li>';
+				$arr_tag_tabs['links'][] = '<li><a href="#">'.strEscapeHTML(Labels::parseTextVariables($arr_text['name'])).'</a></li>';
 				$arr_tag_tabs['content'][] = '<div class="body">'.parseBody($arr_text['text']).'</div>';
 			}
 			
@@ -586,7 +592,7 @@ class ui extends base_module {
 			} else {
 				
 				$return .= '<div class="tabs">
-					<ul><li><a href="#">'.Labels::parseTextVariables($arr_text['name']).'</a></li></ul>
+					<ul><li><a href="#">'.strEscapeHTML(Labels::parseTextVariables($arr_text['name'])).'</a></li></ul>
 					<div class="body">'.parseBody($arr_text['text']).'</div>
 				</div>';
 			}
@@ -1455,6 +1461,21 @@ class ui extends base_module {
 
 	public function commands($method, $id, $value = "") {
 	
+		// RELAY
+		
+		if ($method == "data" || $method == "data_object_sub_details" || $method == "view_type_object_sub") { // Relayed from data_view
+			
+			$arr_id = explode('_', $id);
+			
+			self::setTypeProject((int)$arr_id[0]);
+			
+			$data_view = new data_view();
+			$data_view->commands($method, $id, $value);
+			
+			$this->html = $data_view->html;
+			$this->data = $data_view->data;
+		}
+	
 		// INTERACT 
 		
 		if ($method == "run_project") {
@@ -1560,7 +1581,7 @@ class ui extends base_module {
 			
 			$arr_types = StoreType::getTypes();
 			
-			if ($arr_types[$type_id]) {
+			if ($arr_types[$type_id] && self::getTypeProjectID($type_id)) {
 				$enabled = true;
 			}
 			
@@ -1704,9 +1725,9 @@ class ui extends base_module {
 		$arr_public_user_interface = cms_nodegoat_public_interfaces::getPublicInterfaces($public_user_interface_id);	
 		$url_project_id = SiteStartEnvironment::getModuleVariables(0)[1];
 		
-		if ((int)$id) {
+		if ((int)$id && $arr_public_user_interface['projects'][(int)$id]) { // Only Projects that are part of the interface
 			
-			$public_user_interface_active_custom_project_id = $id;
+			$public_user_interface_active_custom_project_id = (int)$id;
 			
 		} else if ($url_project_id && $arr_public_user_interface['projects'][$url_project_id]) {
 			
@@ -1735,6 +1756,51 @@ class ui extends base_module {
 
 		SiteEndEnvironment::setFeedback('public_user_interface_active_custom_project_id', $public_user_interface_active_custom_project_id, true);
 		
+	}
+	
+	public static function getTypeProjectID($type_id) {
+		
+		// Get the interface's Project that gives access to the Type: the interface is the point of entry, the Project is the boundary
+		
+		$public_user_interface_id = (int)SiteStartEnvironment::getFeedback('public_user_interface_id');
+		$project_id = (int)SiteStartEnvironment::getFeedback('public_user_interface_active_custom_project_id');
+		$arr_public_user_interface = cms_nodegoat_public_interfaces::getPublicInterfaces($public_user_interface_id);
+		
+		$str_identifier = $public_user_interface_id.'_'.$project_id.'_'.(int)$type_id;
+		
+		if (isset(self::$arr_type_project_ids[$str_identifier])) {
+			return self::$arr_type_project_ids[$str_identifier];
+		}
+		
+		self::$arr_type_project_ids[$str_identifier] = false;
+		
+		$arr_project_ids = [(int)self::checkPrimaryProjectProjectID($type_id), $project_id];
+		$arr_project_ids = array_merge($arr_project_ids, array_keys((array)$arr_public_user_interface['projects']));
+		
+		foreach ([false, true] as $do_full_scope) { // First look for a Project that contains the Type (and has its configuration), then for a Project with 'full scope'
+			
+			foreach ($arr_project_ids as $check_project_id) {
+				
+				if ($check_project_id && $arr_public_user_interface['projects'][$check_project_id] && StoreCustomProject::checkTypeAccessProject($check_project_id, $type_id, $do_full_scope)) {
+					
+					self::$arr_type_project_ids[$str_identifier] = $check_project_id;
+					break 2;
+				}
+			}
+		}
+		
+		return self::$arr_type_project_ids[$str_identifier];
+	}
+	
+	private static function setTypeProject($type_id) {
+		
+		// Use the Type's own Project when a module outside the interface is called
+		
+		$project_id = self::getTypeProjectID($type_id);
+		
+		if ($project_id) {
+			$_SESSION['custom_projects']['project_id'] = $project_id;
+		}
 	}
 	
 	public static function checkPrimaryProjectProjectID($type_id) {

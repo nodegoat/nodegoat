@@ -130,7 +130,7 @@ class data_import extends ingest_source {
 			$arr_template = static::getTemplate($id);
 		}
 		
-		$str_html = '<h1>'.($id ? getLabel('lbl_import_template').': '.$arr_template['name'] : getLabel('lbl_import_template')).'</h1>';
+		$str_html = '<h1>'.($id ? getLabel('lbl_import_template').': '.strEscapeHTML(Labels::parseTextVariables($arr_template['name'])) : getLabel('lbl_import_template')).'</h1>';
 		
 		$str_html .= parent::createTemplate($arr_template);
 		
@@ -141,7 +141,7 @@ class data_import extends ingest_source {
 				
 		$str_html = '<li>
 			<label>'.getLabel('lbl_name').'</label>
-			<input type="text" name="'.$this->form_name.'[name]" value="'.$arr_template['name'].'" />
+			<input type="text" name="'.$this->form_name.'[name]" value="'.strEscapeHTML($arr_template['name']).'" />
 		</li>';
 						
 		return $str_html;
@@ -153,18 +153,18 @@ class data_import extends ingest_source {
 			$arr_details = StoreIngestFile::getSources($id, false);
 		}
 		
-		$str_html = '<h1>'.($id ? 'CSV '.getLabel('lbl_file').': '.$arr_details['name'] : 'CSV '.getLabel('lbl_file')).'</h1>
+		$str_html = '<h1>'.($id ? 'CSV '.getLabel('lbl_file').': '.strEscapeHTML($arr_details['name']) : 'CSV '.getLabel('lbl_file')).'</h1>
 		
 		<div class="options">
 			<section class="info attention body">'.parseBody(getLabel('inf_import_file')).'</section>
 			<fieldset><ul>
 				<li>
 					<label>'.getLabel('lbl_name').'</label>
-					<input type="text" name="name" value="'.$arr_details['name'].'" />
+					<input type="text" name="name" value="'.strEscapeHTML($arr_details['name']).'" />
 				</li>
 				<li>
 					<label>'.getLabel('lbl_description').'</label>
-					<textarea name="description" >'.$arr_details['description'].'</textarea>
+					<textarea name="description" >'.strEscapeHTML($arr_details['description']).'</textarea>
 				</li>
 				<li class="file">
 					<label>'.getLabel('lbl_file').':</label>'.cms_general::createFileBrowser();
@@ -186,7 +186,7 @@ class data_import extends ingest_source {
 		
 		$arr_template = static::getTemplate($id);
 		
-		$str_html = '<h1>'.getLabel('lbl_run').' '.getLabel('lbl_import_template').': "'.$arr_template['name'].'"</h1>';
+		$str_html = '<h1>'.getLabel('lbl_run').' '.getLabel('lbl_import_template').': "'.strEscapeHTML(Labels::parseTextVariables($arr_template['name'])).'"</h1>';
 		
 		$str_html .= parent::createRunTemplate($arr_template);
 		
@@ -667,9 +667,9 @@ class data_import extends ingest_source {
 					$import = new IngestTypeObjectsFile(0);
 					$import->useLogIdentifier($arr_row['id']);
 					
-					$arr_data[] = Labels::parseTextVariables($arr_row['name']);
-					$arr_data[] = Labels::parseTextVariables($arr_row['type_label'] ? $arr_row['type_label'].' '.$arr_row['type_name'] : $arr_row['type_name']);
-					$arr_data[] = Labels::parseTextVariables($arr_row['source_file_name']);
+					$arr_data[] = strEscapeHTML(Labels::parseTextVariables($arr_row['name']));
+					$arr_data[] = strEscapeHTML(Labels::parseTextVariables($arr_row['type_label'] ? $arr_row['type_label'].' '.$arr_row['type_name'] : $arr_row['type_name']));
+					$arr_data[] = strEscapeHTML(Labels::parseTextVariables($arr_row['source_file_name']));
 					
 					$has_log = $import->hasSourcePointerLog();
 					
@@ -678,7 +678,7 @@ class data_import extends ingest_source {
 					$str_id = $id.'_'.$arr_row['id'];
 					$arr_data['id'] = 'x:data_import:id-'.$str_id;
 					
-					$arr_data[] = Labels::parseTextVariables($arr_row['name']);
+					$arr_data[] = strEscapeHTML(Labels::parseTextVariables($arr_row['name']));
 					$arr_data[] = Labels::parseTextVariables($arr_row['total_objects']);
 				}
 				
@@ -716,7 +716,7 @@ class data_import extends ingest_source {
 			$sql_table = DB::getTable('DATA_NODEGOAT_IMPORT_TEMPLATE_LOG')." nodegoat_itl";
 			
 			$sql_index = 'nodegoat_itl.row_identifier';
-			$sql_where = "nodegoat_itl.template_id = ".$import_template_id;
+			$sql_where = "nodegoat_itl.template_id = ".(int)$import_template_id;
 
 			if ($arr_log_filter['no_object']) {
 				
@@ -760,7 +760,7 @@ class data_import extends ingest_source {
 				$count = 0;
 				$arr_data = [];
 				
-				$arr_row_data = json_decode(($arr_row['row_data'] != '' ? $arr_row['row_data'] : ''), true);
+				$arr_row_data = arrParseRecursive((array)json_decode(($arr_row['row_data'] != '' ? $arr_row['row_data'] : ''), true), 'strEscapeHTML');
 				$arr_row_results = json_decode(($arr_row['row_results'] != '' ? $arr_row['row_results'] : ''), true);
 				
 				$num_row = (int)$arr_row['row_identifier'] + 1;

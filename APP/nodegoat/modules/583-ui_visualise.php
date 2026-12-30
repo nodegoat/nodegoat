@@ -104,9 +104,13 @@ class ui_visualise extends base_module {
 			
 			$arr_explore_filter = ['objects' => $object_id];
 			
-			$use_custom_project_id = ui::checkPrimaryProjectProjectID($type_id);
+			$use_custom_project_id = ui::getTypeProjectID($type_id);
 			
-			if ($use_custom_project_id) {
+			if (!$use_custom_project_id) {
+				return $arr;
+			}
+			
+			if ($use_custom_project_id != $public_user_interface_active_custom_project_id) {
 				
 				$public_user_interface_active_custom_project_id = $use_custom_project_id;
 				$_SESSION['custom_projects']['project_id'] = $use_custom_project_id;

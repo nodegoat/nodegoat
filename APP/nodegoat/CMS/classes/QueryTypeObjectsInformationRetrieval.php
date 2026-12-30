@@ -114,9 +114,9 @@ class QueryTypeObjectsInformationRetrieval {
     	
 	public function query() {
 
-		$command = 'curl --no-buffer --silent --show-error -X POST '.escapeshellarg($this->str_host.'query/term/').' -H  "accept: application/json" -H  "Content-Type: application/json" --data-binary @-';
+		$arr_command = ['curl', '--no-buffer', '--silent', '--show-error', '-X', 'POST', $this->str_host.'query/term/', '-H', 'Accept: application/json', '-H', 'Content-Type: application/json', '--data-binary', '@-'];
 		
-		$process = new ProcessProgram($command);
+		$process = new ProcessProgram($arr_command);
 
 		$arr_settings = [
 			'queries' => $this->arr_queries,

@@ -839,7 +839,7 @@ abstract class ingest_source extends base_module {
 					
 					$html .= '<div class="options">
 					
-						<h3>'.count($arr_results).' '.getLabel('lbl_ingest_unmatched_results').': "'.Labels::parseTextVariables($arr_types[$type_id]['name']).'"</h3>
+						<h3>'.count($arr_results).' '.getLabel('lbl_ingest_unmatched_results').': "'.strEscapeHTML(Labels::parseTextVariables($arr_types[$type_id]['name'])).'"</h3>
 						
 						<section class="info attention body">'.parseBody(getLabel('inf_ingest_unmatched_results')).'</section>
 						

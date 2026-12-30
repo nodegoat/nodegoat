@@ -639,7 +639,7 @@ class IngestTypeObjects {
 			$num_count_matched = 0;
 			
 			$num_new = count($arr_pair_identifiers['new']);
-			Labels::setVariable('type', $arr_types[$type_id]['name']);
+			Labels::setVariable('type', strEscapeHTML($arr_types[$type_id]['name']));
 			Labels::setVariable('count', $num_new);
 			status(getLabel('msg_ingest_strings_found'), 'IMPORT', false, ['persist' => false]);
 						

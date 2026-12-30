@@ -77,7 +77,7 @@ class PromptRetrieveResourceExternal {
 		
 		if (!$this->external_source->hasResult()) {
 			
-			Labels::setVariable('what', getLabel('lbl_resource').' <strong>'.$this->external_source->getConfigurationOption('name').'</strong>');
+			Labels::setVariable('what', getLabel('lbl_resource').' <strong>'.strEscapeHTML($this->external_source->getConfigurationOption('name')).'</strong>');
 			error(getLabel('msg_action_no_results'), TROUBLE_ERROR, LOG_CLIENT);
 		}
 		
@@ -201,7 +201,7 @@ class PromptRetrieveResourceExternal {
 		
 		if (!$this->external_retrieve->hasResult()) {
 			
-			Labels::setVariable('what', getLabel('lbl_resource').' <strong>'.$this->external_retrieve->getConfigurationOption('name').'</strong>');
+			Labels::setVariable('what', getLabel('lbl_resource').' <strong>'.strEscapeHTML($this->external_retrieve->getConfigurationOption('name')).'</strong>');
 			error(getLabel('msg_action_no_results'), TROUBLE_ERROR, LOG_CLIENT);
 		}
 		

@@ -33,6 +33,7 @@ class custom_projects extends base_module {
 			}
 			
 			toolbar::setActionSpace('viewer_'.(int)$public_user_interface_id);
+			cms_nodegoat_custom_projects::setPersonalFeatures(false);
 			
 			ui::getPublicUserInterfaceModuleVars();
 			
@@ -256,7 +257,7 @@ class custom_projects extends base_module {
 						
 						$arr_source_filter_names = [];
 						foreach ((array)$arr_filters as $key => $value) {
-							$arr_source_filter_names[$value['source']][$key] = $arr_project_type_filters[$type_id][$key]['label'];
+							$arr_source_filter_names[$value['source']][$key] = strEscapeHTML($arr_project_type_filters[$type_id][$key]['label']);
 						}
 						
 						foreach (($arr_source_filter_names ?: [[]]) as $source => $arr_filter_names) {
@@ -1359,7 +1360,7 @@ class custom_projects extends base_module {
 			return '';
 		}
 		
-		$str_html = parseBody($str_html, ['function' => 'strEscapeHTML']);
+		$str_html = parseBody($str_html, ['sanitise' => true, 'function' => 'strEscapeHTML']);
 		$str_html = '<span title="'.$str_html.'" class="icon a info">'.getIcon($str_icon).'</span>';
 		
 		return $str_html;
@@ -1690,7 +1691,7 @@ class custom_projects extends base_module {
 				$arr_data['id'] = 'x:custom_projects:project_id-'.$arr_row['id'];
 				$arr_data['attr']['class'] = 'popup';
 				$arr_data['attr']['data-method'] = 'view';
-				$arr_data[] = Labels::parseTextVariables($arr_row['name']);
+				$arr_data[] = strEscapeHTML(Labels::parseTextVariables($arr_row['name']));
 				
 				$arr_classes_types = [StoreType::TYPE_CLASS_TYPE => [], StoreType::TYPE_CLASS_CLASSIFICATION => [], StoreType::TYPE_CLASS_REVERSAL => []];
 				
@@ -1699,9 +1700,9 @@ class custom_projects extends base_module {
 					$arr_classes_types[$arr_types[$type_id]['class']][$type_id] = $arr_types[$type_id]['name'];
 				}
 				
-				$arr_data[] = '<span class="info"><span class="icon" title="'.($arr_classes_types[StoreType::TYPE_CLASS_TYPE] ? strEscapeHTML(Labels::parseTextVariables(implode('<br />', $arr_classes_types[StoreType::TYPE_CLASS_TYPE]))) : getLabel('inf_none')).'">'.getIcon('info').'</span><span>'.(int)count($arr_classes_types[StoreType::TYPE_CLASS_TYPE]).'</span></span>';
-				$arr_data[] = '<span class="info"><span class="icon" title="'.($arr_classes_types[StoreType::TYPE_CLASS_CLASSIFICATION] ? strEscapeHTML(Labels::parseTextVariables(implode('<br />', $arr_classes_types[StoreType::TYPE_CLASS_CLASSIFICATION]))) : getLabel('inf_none')).'">'.getIcon('info').'</span><span>'.(int)count($arr_classes_types[StoreType::TYPE_CLASS_CLASSIFICATION]).'</span></span>';
-				$arr_data[] = '<span class="info"><span class="icon" title="'.($arr_classes_types[StoreType::TYPE_CLASS_REVERSAL] ? strEscapeHTML(Labels::parseTextVariables(implode('<br />', $arr_classes_types[StoreType::TYPE_CLASS_REVERSAL]))) : getLabel('inf_none')).'">'.getIcon('info').'</span><span>'.(int)count($arr_classes_types[StoreType::TYPE_CLASS_REVERSAL]).'</span></span>';
+				$arr_data[] = '<span class="info"><span class="icon" title="'.($arr_classes_types[StoreType::TYPE_CLASS_TYPE] ? FormatHTML::escapeTitle(Labels::parseTextVariables(implode('<br />', $arr_classes_types[StoreType::TYPE_CLASS_TYPE])), true) : getLabel('inf_none')).'">'.getIcon('info').'</span><span>'.(int)count($arr_classes_types[StoreType::TYPE_CLASS_TYPE]).'</span></span>';
+				$arr_data[] = '<span class="info"><span class="icon" title="'.($arr_classes_types[StoreType::TYPE_CLASS_CLASSIFICATION] ? FormatHTML::escapeTitle(Labels::parseTextVariables(implode('<br />', $arr_classes_types[StoreType::TYPE_CLASS_CLASSIFICATION])), true) : getLabel('inf_none')).'">'.getIcon('info').'</span><span>'.(int)count($arr_classes_types[StoreType::TYPE_CLASS_CLASSIFICATION]).'</span></span>';
+				$arr_data[] = '<span class="info"><span class="icon" title="'.($arr_classes_types[StoreType::TYPE_CLASS_REVERSAL] ? FormatHTML::escapeTitle(Labels::parseTextVariables(implode('<br />', $arr_classes_types[StoreType::TYPE_CLASS_REVERSAL])), true) : getLabel('inf_none')).'">'.getIcon('info').'</span><span>'.(int)count($arr_classes_types[StoreType::TYPE_CLASS_REVERSAL]).'</span></span>';
 				$arr_data[] = '<input type="button" class="data edit" value="edit" /><input type="button" class="data del msg del" value="del" />';
 				
 				$arr_datatable['output']['data'][] = $arr_data;
@@ -2057,7 +2058,7 @@ class custom_projects extends base_module {
 					continue;
 				}
 				
-				$arr[] = ['id' => $key, 'label' => $value['label'], 'value' => $value['label']];
+				$arr[] = ['id' => $key, 'label' => strEscapeHTML($value['label']), 'value' => strEscapeHTML($value['label'])];
 			}
 		
 			$this->html = $arr;
@@ -2194,6 +2195,10 @@ class custom_projects extends base_module {
 		}
 				
 		$has_access = StoreCustomProject::checkTypeAccess($_SESSION['custom_projects']['project_id'], $type_id, $type);
+		
+		if ($has_access && !$_SESSION['USER_ID'] && !StoreCustomProject::checkTypeAccessProject($_SESSION['custom_projects']['project_id'], $type_id)) { // Not logged in: the Project is the boundary, including its 'full scope'
+			$has_access = false;
+		}
 		
 		if (!$has_access && $do_error) {
 			error(getLabel('msg_not_allowed'));

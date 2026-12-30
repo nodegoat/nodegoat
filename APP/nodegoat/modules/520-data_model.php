@@ -271,7 +271,7 @@ class data_model extends base_module {
 							foreach (($arr_type_set['definitions'] ?: [[]]) as $arr_definition) {
 								$arr_sorter[] = ['value' => [
 									'<input type="text" name="definition_name[]" value="'.strEscapeHTML($arr_definition['definition_name']).'" />',
-									'<textarea name="definition_text[]">'.$arr_definition['definition_text'].'</textarea><input type="hidden" name="definition_id[]" value="'.$arr_definition['definition_id'].'" />'
+									'<textarea name="definition_text[]">'.strEscapeHTML($arr_definition['definition_text']).'</textarea><input type="hidden" name="definition_id[]" value="'.$arr_definition['definition_id'].'" />'
 								]];
 							}
 							
@@ -1239,7 +1239,7 @@ class data_model extends base_module {
 						.'<button type="button" id="y:data_filter:configure_application_filter-'.$type_id.'" title="'.getLabel('inf_application_filter').'" class="data edit popup"><span>filter</span></button>'
 						.'<input type="text" name="condition['.$unique.'][condition_function]" title="'.getLabel('inf_condition_function').'" placeholder="function:parameter" value="'.strEscapeHTML(ParseTypeFeatures::parseSettingAdvancedOutput($arr_condition_setting['condition_function'], ',')).'" />'
 						.($is_node ? '<input type="text" name="condition['.$unique.'][condition_scope]" title="'.getLabel('inf_condition_scope').'" placeholder="path:true" value="'.strEscapeHTML(ParseTypeFeatures::parseSettingAdvancedOutput($arr_condition_setting['condition_scope'], ',')).'" />' : '')
-						.($is_node ? '<input type="text" name="condition['.$unique.'][condition_label]" title="'.getLabel('inf_condition_label').'" value="'.$arr_condition_setting['condition_label'].'" />' : '')
+						.($is_node ? '<input type="text" name="condition['.$unique.'][condition_label]" title="'.getLabel('inf_condition_label').'" value="'.strEscapeHTML($arr_condition_setting['condition_label']).'" />' : '')
 						, $return_actions
 					]];
 					
@@ -1983,7 +1983,7 @@ class data_model extends base_module {
 					foreach ($arr_type_set['object_sub_details'] as $object_sub_details_id => $arr_object_sub_details) {
 						
 						$str_id = 'object_sub_details_'.$object_sub_details_id.'_id';
-						$arr_select_object_sub_details[] = ['id' => $str_id, 'name' => '<span class="sub-name">'.Labels::addContainer($arr_object_sub_details['object_sub_details']['object_sub_details_name']).'</span>'];
+						$arr_select_object_sub_details[] = ['id' => $str_id, 'name' => '<span class="sub-name">'.Labels::addContainer(strEscapeHTML($arr_object_sub_details['object_sub_details']['object_sub_details_name'])).'</span>'];
 						
 						if ($arr_options_values['selection'][$str_id]) {
 							$arr_selected_object_sub_ids[$str_id] = $str_id;
@@ -3192,14 +3192,14 @@ class data_model extends base_module {
 				
 				$str_name = ($arr_row['label'] ? $arr_row['label'].' '.$arr_row['name'] : $arr_row['name']);
 				$arr_data[] = strEscapeHTML(Labels::parseTextVariables($str_name));
-				$arr_data[] = '<span class="info"><span class="icon" title="'.($arr_row['definitions'] ? strEscapeHTML(Labels::parseTextVariables($arr_row['definitions'])) : getLabel('inf_none')).'">'.getIcon('info').'</span><span>'.(int)$arr_row['definitions_count'].'</span></span>';
+				$arr_data[] = '<span class="info"><span class="icon" title="'.($arr_row['definitions'] ? FormatHTML::escapeTitle(Labels::parseTextVariables($arr_row['definitions']), true) : getLabel('inf_none')).'">'.getIcon('info').'</span><span>'.(int)$arr_row['definitions_count'].'</span></span>';
 				if ($id != 'reversals') {
-					$arr_data[] = '<span class="info"><span class="icon" title="'.($arr_row['object_descriptions'] ? strEscapeHTML(Labels::parseTextVariables($arr_row['object_descriptions'])) : getLabel('inf_none')).'">'.getIcon('info').'</span><span>'.(int)$arr_row['object_descriptions_count'].'</span></span>';
+					$arr_data[] = '<span class="info"><span class="icon" title="'.($arr_row['object_descriptions'] ? FormatHTML::escapeTitle(Labels::parseTextVariables($arr_row['object_descriptions']), true) : getLabel('inf_none')).'">'.getIcon('info').'</span><span>'.(int)$arr_row['object_descriptions_count'].'</span></span>';
 					if ($id != 'classifications') {
-						$arr_data[] = '<span class="info"><span class="icon" title="'.($arr_row['object_sub_details'] ? strEscapeHTML(Labels::parseTextVariables($arr_row['object_sub_details'])) : getLabel('inf_none')).'">'.getIcon('info').'</span><span>'.(int)$arr_row['object_sub_details_count'].'</span></span>';
+						$arr_data[] = '<span class="info"><span class="icon" title="'.($arr_row['object_sub_details'] ? FormatHTML::escapeTitle(Labels::parseTextVariables($arr_row['object_sub_details']), true) : getLabel('inf_none')).'">'.getIcon('info').'</span><span>'.(int)$arr_row['object_sub_details_count'].'</span></span>';
 					}
 				} else {
-					$arr_data[] = ($arr_row['reversal_ref_type_id'] ? $arr_row['reversal_ref_type_name'] : '<span class="icon" data-category="status">'.getIcon('min').'</span>');
+					$arr_data[] = ($arr_row['reversal_ref_type_id'] ? strEscapeHTML(Labels::parseTextVariables($arr_row['reversal_ref_type_name'])) : '<span class="icon" data-category="status">'.getIcon('min').'</span>');
 				}
 				$arr_data[] = '<input type="button" class="data edit" value="edit" /><input type="button" class="data del quick empty" value="empty" /><input type="button" class="data del quick del" value="del" />';
 				
@@ -3405,7 +3405,7 @@ class data_model extends base_module {
 			if ($this->is_confirm === null) {
 				
 				$arr_type_set = StoreType::getTypeSet($id);
-				$str_what = StoreType::getTypeClassName($arr_type_set['type']['class']).' <strong>'.$arr_type_set['type']['name'].'</strong>';
+				$str_what = StoreType::getTypeClassName($arr_type_set['type']['class']).' <strong>'.strEscapeHTML(Labels::parseTextVariables($arr_type_set['type']['name'])).'</strong>';
 				
 				Labels::setVariable('what', $str_what);
 				$this->html = getLabel('conf_empty');
@@ -3431,7 +3431,7 @@ class data_model extends base_module {
 			if ($this->is_confirm === null) {
 				
 				$arr_type_set = StoreType::getTypeSet($id);
-				$str_what = StoreType::getTypeClassName($arr_type_set['type']['class']).' <strong>'.$arr_type_set['type']['name'].'</strong>';
+				$str_what = StoreType::getTypeClassName($arr_type_set['type']['class']).' <strong>'.strEscapeHTML(Labels::parseTextVariables($arr_type_set['type']['name'])).'</strong>';
 				
 				Labels::setVariable('what', $str_what);
 				$this->html = getLabel('conf_delete');

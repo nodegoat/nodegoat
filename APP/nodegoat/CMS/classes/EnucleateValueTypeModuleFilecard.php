@@ -113,7 +113,7 @@ class EnucleateValueTypeModuleFilecard extends EnucleateValueTypeModuleBase {
 				if ($mode == static::VIEW_TEXT) {
 					$return .= $str_identifier.': '.$str_value.EOL_1100CC;
 				} else {
-					$return .= '<dt>'.$arr_field['name'].'</dt><dd>'.$str_value.'</dd>';
+					$return .= '<dt>'.$arr_field['name'].'</dt><dd>'.strEscapeHTML($str_value).'</dd>';
 				}
 			}
 			
@@ -128,7 +128,7 @@ class EnucleateValueTypeModuleFilecard extends EnucleateValueTypeModuleBase {
 				if ($mode == static::VIEW_TEXT) {
 					$return .= $str_identifier.': '.$str_value.EOL_1100CC;
 				} else {
-					$return .= '<dt>'.strEscapeHTML($str_identifier).'</dt><dd>'.$str_value.'</dd>';
+					$return .= '<dt>'.strEscapeHTML($str_identifier).'</dt><dd>'.strEscapeHTML($str_value).'</dd>';
 				}
 			}
 			

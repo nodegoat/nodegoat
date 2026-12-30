@@ -545,12 +545,12 @@ class data_ingest extends ingest_source {
 			if ($arr_request_variables['offset'] !== false && $arr_request_variables['limit'] !== false) {
 				
 				$num_offset = 0;
-				if (is_integer($arr_request_variables['offset'])) {
+				if (is_int($arr_request_variables['offset'])) {
 					$num_offset = $arr_request_variables['offset'];		
 				}
 				
 				$num_limit = 1000;
-				if (is_integer($arr_request_variables['limit'])) {
+				if (is_int($arr_request_variables['limit'])) {
 					$num_limit = $arr_request_variables['limit'];		
 				}
 			}

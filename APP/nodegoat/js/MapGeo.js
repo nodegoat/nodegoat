@@ -5165,9 +5165,9 @@ function MapGeo(elm_draw, PARENT, options) {
 								const first_object_type_id = (arr_first_connect_object_sub && arr_first_object_sub ? arr_data.objects[arr_first_object_sub.object_id].type_id : type_id);
 								
 								if (str_mode_align == 'left') {
-									str_object_name = arr_data.info.types[type_id].name+(first_object_type_id != type_id ? ' - '+arr_data.info.types[first_object_type_id].name : '')+' '+arr_object_sub_line.count+'x';
+									str_object_name = decodeHTMLSpecialChars(arr_data.info.types[type_id].name)+(first_object_type_id != type_id ? ' - '+decodeHTMLSpecialChars(arr_data.info.types[first_object_type_id].name) : '')+' '+arr_object_sub_line.count+'x';
 								} else {
-									str_object_name = arr_object_sub_line.count+'x '+arr_data.info.types[type_id].name+(first_object_type_id != type_id ? ' - '+arr_data.info.types[first_object_type_id].name : '');
+									str_object_name = arr_object_sub_line.count+'x '+decodeHTMLSpecialChars(arr_data.info.types[type_id].name)+(first_object_type_id != type_id ? ' - '+decodeHTMLSpecialChars(arr_data.info.types[first_object_type_id].name) : '');
 								}
 							} else {
 								
@@ -5175,9 +5175,9 @@ function MapGeo(elm_draw, PARENT, options) {
 							}
 							
 							if (str_mode_align == 'left') {
-								str_add = str_spacing_prefix+'['+arr_data.info.object_sub_details[object_sub_details_id].object_sub_details_name+'] '+str_date_start;
+								str_add = str_spacing_prefix+'['+decodeHTMLSpecialChars(arr_data.info.object_sub_details[object_sub_details_id].object_sub_details_name)+'] '+str_date_start;
 							} else {
-								str_add = str_date_start+' ['+arr_data.info.object_sub_details[object_sub_details_id].object_sub_details_name+']'+str_spacing_affix;
+								str_add = str_date_start+' ['+decodeHTMLSpecialChars(arr_data.info.object_sub_details[object_sub_details_id].object_sub_details_name)+']'+str_spacing_affix;
 							}
 							
 							for (const key in arr_object_sub_definitions) {
@@ -5212,9 +5212,9 @@ function MapGeo(elm_draw, PARENT, options) {
 								}
 								
 								if (str_mode_align == 'left') {
-									str_add = str_spacing_prefix+'['+arr_data.info.object_sub_details[object_sub_details_id].object_sub_details_name+'] '+str_date_end;
+									str_add = str_spacing_prefix+'['+decodeHTMLSpecialChars(arr_data.info.object_sub_details[object_sub_details_id].object_sub_details_name)+'] '+str_date_end;
 								} else {
-									str_add = str_date_end+' ['+arr_data.info.object_sub_details[object_sub_details_id].object_sub_details_name+']'+str_spacing_affix;
+									str_add = str_date_end+' ['+decodeHTMLSpecialChars(arr_data.info.object_sub_details[object_sub_details_id].object_sub_details_name)+']'+str_spacing_affix;
 								}
 								
 								for (const key in arr_object_sub_definitions) {
@@ -5407,7 +5407,7 @@ function MapGeo(elm_draw, PARENT, options) {
 								
 							for (const object_sub_details_id in arr_view_type) {
 
-								str_object = (str_object ? str_object+'\n' : '')+'['+arr_data.info.object_sub_details[object_sub_details_id].object_sub_details_name+']';
+								str_object = (str_object ? str_object+'\n' : '')+'['+decodeHTMLSpecialChars(arr_data.info.object_sub_details[object_sub_details_id].object_sub_details_name)+']';
 								
 								const arr_view_type_object_sub = arr_view_type[object_sub_details_id];
 																	

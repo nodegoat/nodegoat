@@ -1363,25 +1363,25 @@ class StoreType {
 		$do_convert = false;
 		
 		switch ($str_target_value_type_base) {
-			case 'media';
+			case 'media':
 				if ($str_value_type_base == '') {
 					$do_convert = true;
 				}
 				break;
-			case 'text';
-			case 'text_layout';
-			case 'text_tags';
+			case 'text':
+			case 'text_layout':
+			case 'text_tags':
 				if ($str_value_type_base == '' || $str_value_type_base == 'integer' || $str_value_type_base == 'numeric') {
 					$do_convert = true;
 				}
 				break;
-			case '';
+			case '':
 				if ($str_value_type_base == 'text' || $str_value_type_base == 'text_layout' || $str_value_type_base == 'text_tags' || $str_value_type_base == 'integer' || $str_value_type_base == 'numeric') {
 					$do_convert = true;
 				}
 				break;
-			case 'integer';
-			case 'numeric';
+			case 'integer':
+			case 'numeric':
 				if ($str_value_type_base == 'integer' || $str_value_type_base == 'numeric') {
 					$do_convert = true;
 				}
@@ -1417,7 +1417,7 @@ class StoreType {
 		$do_convert = false;
 		
 		switch ($str_target_value_type_base) {
-			case 'media';
+			case 'media':
 				if ($str_value_type_base == '') {
 					$do_convert = true;
 				}

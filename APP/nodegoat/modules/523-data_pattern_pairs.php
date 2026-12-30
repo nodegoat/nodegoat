@@ -95,7 +95,7 @@ class data_pattern_pairs extends base_module {
 			}
 		}
 
-		$return = '<h1>'.($str_identifier ? Labels::parseTextVariables($arr_type_set['type']['name']).': '.$str_pattern : getLabel('lbl_pattern_pair')).'</h1>
+		$return = '<h1>'.($str_identifier ? strEscapeHTML(Labels::parseTextVariables($arr_type_set['type']['name'])).': '.strEscapeHTML($str_pattern) : getLabel('lbl_pattern_pair')).'</h1>
 		
 		<div class="options">
 		
@@ -152,7 +152,7 @@ class data_pattern_pairs extends base_module {
 					
 					if ($type_id) {
 						
-						$return .= '<div>'.$arr_type_set['type']['name'].'</div>';
+						$return .= '<div>'.strEscapeHTML(Labels::parseTextVariables($arr_type_set['type']['name'])).'</div>';
 					} else {
 						
 						$arr_types_all = StoreType::getTypes();
@@ -371,8 +371,8 @@ class data_pattern_pairs extends base_module {
 				$pattern = new PatternEntity($arr_pattern, $arr_row['composition']);
 				$arr_pattern_summary = $pattern->getPatternSummary();
 				
-				$arr_data[] = $arr_pattern_summary['name'];
-				$arr_data[] = Labels::parseTextVariables($arr_row['type_label'] ? $arr_row['type_label'].' '.$arr_row['type_name'] : $arr_row['type_name']);
+				$arr_data[] = strEscapeHTML($arr_pattern_summary['name']);
+				$arr_data[] = strEscapeHTML(Labels::parseTextVariables($arr_row['type_label'] ? $arr_row['type_label'].' '.$arr_row['type_name'] : $arr_row['type_name']));
 				
 				$arr_data[] = $arr_pattern_composition_levels[$arr_row['composition']]['name'];
 				$arr_data[] = date('d-m-Y H:i', strtotime($arr_row['date']));

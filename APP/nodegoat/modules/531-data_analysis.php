@@ -71,7 +71,7 @@ class data_analysis extends base_module {
 		
 		$return = '<div class="tabs">
 			<ul>
-				<li><a href="#analysis-analysis">'.getLabel('lbl_analysis').': '.Labels::parseTextVariables($arr_type_set['type']['name']).'</a></li>
+				<li><a href="#analysis-analysis">'.getLabel('lbl_analysis').': '.strEscapeHTML(Labels::parseTextVariables($arr_type_set['type']['name'])).'</a></li>
 				<li><a href="#analysis-context">'.getLabel('lbl_context').'</a></li>
 			</ul>
 			
@@ -304,7 +304,7 @@ class data_analysis extends base_module {
 			
 			foreach ($arr_analysis_context_analyses as $arr_analysis_context_analysis) {
 				
-				$return .= '<span title="'.strEscapeHTML(getLabel('lbl_analysis_context').' <strong>'.$arr_analysis_context_analysis['label'].'</strong>').'">Σ</span>';
+				$return .= '<span title="'.strEscapeHTML(getLabel('lbl_analysis_context').' <strong>'.strEscapeHTML($arr_analysis_context_analysis['label']).'</strong>').'">Σ</span>';
 			}
 		}
 		
@@ -337,7 +337,7 @@ class data_analysis extends base_module {
 			
 			foreach ($arr_analysis_context_analyses as $arr_analysis_context_analysis) {
 				
-				$return .= '<span title="'.strEscapeHTML(getLabel('lbl_analysis_context').' <strong>'.$arr_analysis_context_analysis['label'].'</strong>').'">'.$arr_analysis_value[$count].'</span>';
+				$return .= '<span title="'.strEscapeHTML(getLabel('lbl_analysis_context').' <strong>'.strEscapeHTML($arr_analysis_context_analysis['label']).'</strong>').'">'.$arr_analysis_value[$count].'</span>';
 				$count++;
 			}
 		}

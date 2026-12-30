@@ -59,7 +59,7 @@ class ExportTypesObjectsNetworkODT extends ExportTypesObjectsNetwork {
 						foreach ($arr_source_objects as $arr_source_object) {
 																		
 							//$this->printValue($type_id.' / '.$arr_source_object['object_source_ref_object_id'].($arr_source_object['object_source_link'] ? ' - '.$arr_source_object['object_source_link'] : ''));
-							$this->printValue($arr_type_object_names[$arr_source_object['object_source_ref_object_id']].($arr_source_object['object_source_link'] ? ' - '.$arr_source_object['object_source_link'] : ''));
+							$this->printValue($arr_type_object_names[$arr_source_object['object_source_ref_object_id']].($arr_source_object['object_source_link'] ? ' - '.strEscapeXML($arr_source_object['object_source_link']) : ''));
 						}
 					}
 				} else {

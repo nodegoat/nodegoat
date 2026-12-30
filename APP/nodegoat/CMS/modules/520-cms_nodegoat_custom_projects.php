@@ -43,6 +43,16 @@ class cms_nodegoat_custom_projects extends base_module {
 		static::$parent_label = false;
 	}
 	
+	protected static $do_personal_features = true;
+	
+	public static function setPersonalFeatures($do_personal = true) { // Allow to get personal features (i.e. scenarios) by their ID
+		
+		static::$do_personal_features = (bool)$do_personal;
+	}
+	public static function getPersonalFeatures() {
+		return static::$do_personal_features;
+	}
+	
 	public static function jobProperties() {
 		return [
 			'runUserProjectTypeFilterUpdates' => [
@@ -1267,7 +1277,7 @@ class cms_nodegoat_custom_projects extends base_module {
 		
 		if ($scenario_id && !is_array($scenario_id)) {
 			
-			$str_identifier = $project_id.'_'.(int)$scenario_id;
+			$str_identifier = $project_id.'_'.(int)$scenario_id.(!static::getPersonalFeatures() ? '_shared' : '');
 			
 			$cache = self::getCache($str_identifier);
 			if ($cache) {
@@ -1284,7 +1294,7 @@ class cms_nodegoat_custom_projects extends base_module {
 					".($scenario_id && !is_array($scenario_id) ? "AND psc.id = ".(int)$scenario_id : "")."
 					".($scenario_id && is_array($scenario_id) ? "AND psc.id IN (".implode(',', arrParseRecursive($scenario_id, TYPE_INTEGER)).")" : "")."
 					".($user_id ? "AND (psc.user_id = 0 OR psc.user_id = ".(int)$user_id.")" : "")."
-					".(!$user_id && !$scenario_id ? "AND psc.user_id = 0" : "")."
+					".(!$user_id && (!$scenario_id || !static::getPersonalFeatures()) ? "AND psc.user_id = 0" : "")."
 					".($type_id ? "AND psc.type_id = ".(int)$type_id : "")."
 				ORDER BY psc.name, psc.user_id
 		");		

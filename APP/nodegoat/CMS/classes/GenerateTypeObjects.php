@@ -797,7 +797,7 @@ class GenerateTypeObjects {
 			
 			Labels::setVariable('count_objects', num2String($num_count_objects));
 			Labels::setVariable('count_object_subs', num2String($num_count_object_subs));
-			Labels::setVariable('type', Labels::parseTextVariables($this->arr_type_set['type']['name']));
+			Labels::setVariable('type', strEscapeHTML(Labels::parseTextVariables($this->arr_type_set['type']['name'])));
 			status(getLabel('msg_data_range_objects_found', 'L', true));
 			
 			$arr_nodegoat_details = cms_nodegoat_details::getDetails();
@@ -1108,6 +1108,10 @@ class GenerateTypeObjects {
 					
 					$s_arr['object_name'] = Labels::parseContainers($s_arr['object_name']);
 					
+					if ($this->conditions != static::CONDITIONS_MODE_TEXT) {
+						$s_arr['object_name'] = FormatHTML::sanitiseName($s_arr['object_name']);
+					}
+					
 					$this->applyObjectNameConditions($s_arr);
 					
 					if ($this->conditions == static::CONDITIONS_MODE_TEXT && $s_arr['object_name']) {
@@ -1119,7 +1123,7 @@ class GenerateTypeObjects {
 			} else {
 				
 				if (isset($s_arr['object_name'])) {
-					$s_arr['object_name'] = Labels::parseContainers($s_arr['object_name']);
+					$s_arr['object_name'] = FormatHTML::sanitiseName(Labels::parseContainers($s_arr['object_name']));
 				}
 			}
 			
@@ -8580,6 +8584,7 @@ class GenerateTypeObjects {
 			$filter->setConditions($conditions, toolbar::getTypeConditions($type_id));
 		}
 		
+		$arr_type_set = StoreType::getTypeSet($type_id);
 		$arr = [];
 		
 		foreach ($filter->init() as $object_id => $arr_object) {
@@ -8601,7 +8606,13 @@ class GenerateTypeObjects {
 						continue;
 					}
 					
-					$str_name .= ($str_name ? ' ' : '').$arr_object_sub_definition['object_sub_definition_value'];
+					$str_value = $arr_object_sub_definition['object_sub_definition_value'];
+					
+					if (is_string($str_value) && !$arr_type_set['object_sub_details'][$arr_object_sub_self['object_sub_details_id']]['object_sub_descriptions'][$object_sub_description_id]['object_sub_description_ref_type_id']) { // References are names already
+						$str_value = ($filter->conditions == static::CONDITIONS_MODE_TEXT ? Response::addParsePost($str_value, ['strip' => true]) : FormatHTML::sanitiseName($str_value));
+					}
+					
+					$str_name .= ($str_name ? ' ' : '').$str_value;
 				}
 				
 				$arr[$object_sub_id] = $str_name;

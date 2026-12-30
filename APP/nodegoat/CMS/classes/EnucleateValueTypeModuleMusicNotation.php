@@ -19,30 +19,30 @@ class EnucleateValueTypeModuleMusicNotation extends EnucleateValueTypeModuleBase
 			<ul>
 				<li>
 					<label>'.getLabel('lbl_music_notation_clef').'</label>
-					<div><input type="text" name="'.$this->str_template_name.'[notation][clef]" value="'.($this->arr_value['notation']['clef'] ?? '').'" placeholder="C-1, F-4, ..." /></div>
+					<div><input type="text" name="'.$this->str_template_name.'[notation][clef]" value="'.strEscapeHTML($this->arr_value['notation']['clef'] ?? '').'" placeholder="C-1, F-4, ..." /></div>
 				</li>
 				<li>
 					<label>'.getLabel('lbl_music_notation_key_signature').'</label>
-					<div><input type="text" name="'.$this->str_template_name.'[notation][key_signature]" value="'.($this->arr_value['notation']['key_signature'] ?? '').'" placeholder="xFCG, bBEADG, ..." title="xFCG = 3♯, bBEADG = 5♭, ..." /></div>
+					<div><input type="text" name="'.$this->str_template_name.'[notation][key_signature]" value="'.strEscapeHTML($this->arr_value['notation']['key_signature'] ?? '').'" placeholder="xFCG, bBEADG, ..." title="xFCG = 3♯, bBEADG = 5♭, ..." /></div>
 				</li>
 				<li>
 					<label>'.getLabel('lbl_music_notation_time_signature').'</label>
-					<div><input type="text" name="'.$this->str_template_name.'[notation][time_signature]" value="'.($this->arr_value['notation']['time_signature'] ?? '').'" placeholder="c, c/, 3/4, ..." /></div>
+					<div><input type="text" name="'.$this->str_template_name.'[notation][time_signature]" value="'.strEscapeHTML($this->arr_value['notation']['time_signature'] ?? '').'" placeholder="c, c/, 3/4, ..." /></div>
 				</li>
 				<li>
 					<label>'.getLabel('lbl_music_notation_key').'</label>
-					<div><input type="text" name="'.$this->str_template_name.'[notation][key]" value="'.($this->arr_value['notation']['key'] ?? '').'" placeholder="A|b, f, ..." title="A|b = A♭ major, f = F minor, ..." /></div>
+					<div><input type="text" name="'.$this->str_template_name.'[notation][key]" value="'.strEscapeHTML($this->arr_value['notation']['key'] ?? '').'" placeholder="A|b, f, ..." title="A|b = A♭ major, f = F minor, ..." /></div>
 				</li>
 				<li>
 					<label>'.getLabel('lbl_music_notation_code').'</label>
-					<div><textarea name="'.$this->str_template_name.'[notation][code]" placeholder="Plaine & Easie">'.($this->arr_value['notation']['code'] ?? '').'</textarea></div>
+					<div><textarea name="'.$this->str_template_name.'[notation][code]" placeholder="Plaine & Easie">'.strEscapeHTML($this->arr_value['notation']['code'] ?? '').'</textarea></div>
 				</li>
 			</ul>
 		</fieldset>
 		
 		<textarea name="'.$this->str_template_name.'[render][image]" class="hide">'.strEscapeHTML($this->arr_value['render']['image'] ?? '').'</textarea>
 		
-		<div class="image">'.($this->arr_value['render']['image'] ?? '').'</div>';
+		<div class="image">'.(!empty($this->arr_value['render']['image']) ? '<img src="data:image/svg+xml;charset=utf-8,'.rawurlencode($this->arr_value['render']['image']).'" />' : '').'</div>';
 		
 		return $return;
 	}
@@ -83,7 +83,7 @@ class EnucleateValueTypeModuleMusicNotation extends EnucleateValueTypeModuleBase
 				$num_width = (isset($this->arr_settings['size']) ? $this->arr_settings['size']['width'] : $this->arr_value['render']['size']['width']);
 				$num_height = (isset($this->arr_settings['size']) ? $this->arr_settings['size']['height'] : $this->arr_value['render']['size']['height']);
 				
-				$return = '<img class="enlarge" width="'.$num_width.'" height="'.$num_height.'" data-native_width="'.$this->arr_value['render']['size']['width'].'" data-native_height="'.$this->arr_value['render']['size']['height'].'" src="'.$str_image.'" />';
+				$return = '<img class="enlarge" width="'.strEscapeHTML($num_width).'" height="'.strEscapeHTML($num_height).'" data-native_width="'.strEscapeHTML($this->arr_value['render']['size']['width']).'" data-native_height="'.strEscapeHTML($this->arr_value['render']['size']['height']).'" src="'.$str_image.'" />';
 			}
 		}
 		
@@ -136,6 +136,7 @@ class EnucleateValueTypeModuleMusicNotation extends EnucleateValueTypeModuleBase
 			'.static::STYLE_CLASS_ELEMENT.'.music_notation input[type=text] { max-width: 200px; }
 			'.static::STYLE_CLASS_ELEMENT.'.music_notation textarea[name$="\[code\]"] { width: 350px; }
 			'.static::STYLE_CLASS_ELEMENT.'.music_notation .image { max-width: 500px; }
+			'.static::STYLE_CLASS_ELEMENT.'.music_notation .image > img { display: block; width: 100%; }
 			'.static::STYLE_CLASS_ELEMENT.'.music_notation .image.rendering { opacity: 0.2; }
 		';
 	}
@@ -237,7 +238,7 @@ class EnucleateValueTypeModuleMusicNotation extends EnucleateValueTypeModuleBase
 				var str_svg = event.data.svg;
 				
 				elm_render.value = str_svg;
-				elm_image.innerHTML = str_svg;
+				elm_image.innerHTML = (str_svg ? '<img src=\"data:image/svg+xml;charset=utf-8,'+encodeURIComponent(str_svg)+'\" />' : '');
 				elm_image.classList.remove('rendering');
 			};
 								

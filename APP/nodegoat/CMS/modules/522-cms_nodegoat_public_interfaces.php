@@ -538,6 +538,8 @@ class cms_nodegoat_public_interfaces extends base_module {
 	
 	public static function getPublicInterfaceShareOptions($title) {
 					
+		$title = rawurlencode(html_entity_decode(strip_tags($title), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+		
 		$arr = [
 			['share_name' => 'E-Mail', 'share_url' => 'mailto:?subject='.$title.' - &amp;body='.$title.' - ', 'icon' => 'email'],
 			['share_name' => 'Facebook', 'share_url' => 'https://www.facebook.com/sharer/sharer.php?u=', 'icon_class' => 'icon-fontawesome-facebook'],

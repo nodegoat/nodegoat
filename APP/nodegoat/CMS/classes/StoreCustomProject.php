@@ -856,6 +856,19 @@ class StoreCustomProject {
 		return $is_found;
 	}
 	
+	public static function checkTypeAccessProject($project_id, $type_id, $do_full_scope = true) {
+		
+		// Check whether the Project gives access to: its own Types, and the other Types in the domain when the Project has 'full scope' enabled
+		
+		$has_access = static::checkTypeAccess($project_id, $type_id, static::ACCESS_PURPOSE_VIEW);
+		
+		if ($has_access === 'domain' || ($has_access === 'scope' && !$do_full_scope)) {
+			return false;
+		}
+		
+		return ($has_access ? true : false);
+	}
+	
 	public static function checkTypeConfigurationAccess($arr_project_types, $arr_type_set, $object_description_id, $object_sub_details_id, $object_sub_description_id, $type = self::ACCESS_PURPOSE_VIEW) {
 		
 		$type_id = $arr_type_set['type']['id'];

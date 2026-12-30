@@ -912,7 +912,7 @@ class data_reconcile extends base_module {
 		
 		$html = '<div class="entry object-various options">
 			
-			<h3>'.getLabel('lbl_reconcile_match_results').': "'.Labels::parseTextVariables($arr_type_set['type']['name']).'"</h3>
+			<h3>'.getLabel('lbl_reconcile_match_results').': "'.strEscapeHTML(Labels::parseTextVariables($arr_type_set['type']['name'])).'"</h3>
 			
 			<section class="info attention body">'.parseBody(getLabel('inf_reconcile_match_results')).'</section>';
 			

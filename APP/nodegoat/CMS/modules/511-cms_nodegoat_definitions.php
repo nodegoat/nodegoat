@@ -520,7 +520,7 @@ class cms_nodegoat_definitions extends base_module {
 			error(getLabel('msg_missing_information'));
 		}
 
-		$process = new ProcessProgram(DIR_PROGRAMS_RUN.'graph_analysis --port '.(int)$arr_options['port']);
+		$process = new ProcessProgram([DIR_PROGRAMS_RUN.'graph_analysis', '--port', (int)$arr_options['port']]);
 		
 		$cleanup_id = Mediator::attach('cleanup', false, function() use ($process) {
 
@@ -615,7 +615,7 @@ class cms_nodegoat_definitions extends base_module {
 		$path_store = DIR_ROOT_STORAGE.DIR_HOME.DIR_CMS.DIR_PRIVATE.'information_retrieval/';
 		FileStore::makeDirectoryTree($path_store);
 		
-		$process = new ProcessProgram(DIR_PROGRAMS_RUN.'information_retrieval --port '.(int)$arr_options['port'].' --path '.escapeshellarg($path_store));
+		$process = new ProcessProgram([DIR_PROGRAMS_RUN.'information_retrieval', '--port', (int)$arr_options['port'], '--path', $path_store]);
 		
 		$cleanup_id = Mediator::attach('cleanup', false, function() use ($process) {
 

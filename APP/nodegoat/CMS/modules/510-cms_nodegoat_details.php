@@ -127,8 +127,9 @@ class cms_nodegoat_details extends base_module {
 		
 		if ($method == 'update') {
 
-			$arr_sql_fields = DBFunctions::arrEscape(array_keys($_POST['details']));
-			$str_values = implode("','", DBFunctions::arrEscape($_POST['details']));
+			$arr_details = array_intersect_key($_POST['details'], array_flip(['processing_memory', 'processing_time', 'limit_view', 'limit_import', 'limit_file_size']));
+			$arr_sql_fields = array_keys($arr_details);
+			$str_values = implode("','", DBFunctions::arrEscape($arr_details));
 
 			$res = DB::query("INSERT INTO ".DB::getTable('TABLE_NODEGOAT_DETAILS')."
 				(".implode(',', $arr_sql_fields).")

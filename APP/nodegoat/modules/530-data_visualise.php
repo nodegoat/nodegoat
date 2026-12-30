@@ -339,7 +339,7 @@ class data_visualise extends base_module {
 								
 						$return .= '</li>
 						<li><label>'.getLabel('lbl_background_color').'</label><span>'.cms_general::createPickColor($arr_settings['settings']['geo_background_color'], 'visual_settings[settings][geo_background_color]').'</span></li>
-						<li><label>'.getLabel('lbl_advanced').'</label><span><textarea name="visual_settings[settings][geo_advanced]">'.$str_geo_advanced.'</textarea></span></li>
+						<li><label>'.getLabel('lbl_advanced').'</label><span><textarea name="visual_settings[settings][geo_advanced]">'.strEscapeHTML($str_geo_advanced).'</textarea></span></li>
 					</ul></fieldset>
 				</div></div>
 			</div>
@@ -371,7 +371,7 @@ class data_visualise extends base_module {
 							.'<input title="'.getLabel('lbl_opacity').'" name="visual_settings[social][label][opacity]" type="number" step="0.01" min="0" max="1" value="'.$arr_settings['social']['label']['opacity'].'" />'
 						.'</span></li>
 						<li><label>'.getLabel('lbl_label').' '.getLabel('lbl_size').'</label><input name="visual_settings[social][label][size]" type="number" step="1" min="1" value="'.$arr_settings['social']['label']['size'].'" /></li>
-						<li><label>'.getLabel('lbl_label').' '.getLabel('lbl_condition').'</label><input name="visual_settings[social][label][condition]" type="text" value="'.$arr_settings['social']['label']['condition'].'" /></li>
+						<li><label>'.getLabel('lbl_label').' '.getLabel('lbl_condition').'</label><input name="visual_settings[social][label][condition]" type="text" value="'.strEscapeHTML($arr_settings['social']['label']['condition']).'" /></li>
 						<li><label>'.getLabel('lbl_show').' '.getLabel('lbl_line').'</label><span>'.cms_general::createSelectorRadio($arr_yes_no, 'visual_settings[social][line][show]', $arr_settings['social']['line']['show']).'</span></li>
 						<li><label>'.getLabel('lbl_line').' '.getLabel('lbl_color').'</label><span>'
 							.cms_general::createPickColor($arr_settings['social']['line']['color'], 'visual_settings[social][line][color]')
@@ -407,7 +407,7 @@ class data_visualise extends base_module {
 						<li><label>'.getLabel('lbl_background_color').'</label><span>'.cms_general::createPickColor($arr_settings['social']['settings']['background_color'], 'visual_settings[social][settings][background_color]').'</span></li>
 						<li><label>'.getLabel('lbl_static').' '.getLabel('lbl_layout').'</label><span>'.cms_general::createSelectorRadio($arr_yes_no, 'visual_settings[social][settings][static_layout]', $arr_settings['social']['settings']['static_layout']).'</span></li>
 						<li><label>'.getLabel('lbl_static').' '.getLabel('lbl_layout').' '.getLabel('lbl_interval').'</label><input name="visual_settings[social][settings][static_layout_interval]" type="number" min="0" value="'.$arr_settings['social']['settings']['static_layout_interval'].'" /></li>
-						<li><label>'.getLabel('lbl_advanced').'</label><span><textarea name="visual_settings[social][settings][social_advanced]">'.$str_social_advanced.'</textarea></span></li>					
+						<li><label>'.getLabel('lbl_advanced').'</label><span><textarea name="visual_settings[social][settings][social_advanced]">'.strEscapeHTML($str_social_advanced).'</textarea></span></li>					
 					</ul></fieldset>
 				</div></div>
 			</div>
@@ -473,7 +473,7 @@ class data_visualise extends base_module {
 		$str_html_advanded = '<fieldset>
 			<ul>
 				<li><label>'.getLabel('lbl_form').'</label><div>'
-					.'<textarea name="plain" placeholder="'.getLabel('lbl_scope_advanced_input').'">'.($arr_scope ? value2JSON($arr_scope, JSON_DEFAULT_ENCODE | JSON_PRETTY_PRINT) : '').'</textarea>'
+					.'<textarea name="plain" placeholder="'.getLabel('lbl_scope_advanced_input').'">'.strEscapeHTML($arr_scope ? value2JSON($arr_scope, JSON_DEFAULT_ENCODE | JSON_PRETTY_PRINT) : '').'</textarea>'
 				.'</div></li>
 			</ul>
 		</fieldset>';
@@ -1496,6 +1496,10 @@ class data_visualise extends base_module {
 					
 				foreach ($arr_collect_info['types'] as $cur_type_id => $arr_paths) {
 					
+					if (!custom_projects::checkAccessType(StoreCustomProject::ACCESS_PURPOSE_VIEW, $cur_type_id, false)) {
+						continue;
+					}
+					
 					foreach ($arr_paths as $path) {
 											
 						$filter = new FilterTypeObjects($cur_type_id, GenerateTypeObjects::VIEW_ID);
@@ -1547,6 +1551,10 @@ class data_visualise extends base_module {
 				}
 				
 				foreach ($arr_type_filter_set as $cur_type_id => $arr_filter_set) {
+					
+					if (!custom_projects::checkAccessType(StoreCustomProject::ACCESS_PURPOSE_VIEW, $cur_type_id, false)) {
+						continue;
+					}
 
 					$filter = new FilterTypeObjects($cur_type_id, GenerateTypeObjects::VIEW_ID);
 					$filter->setScope(['users' => $_SESSION['USER_ID'], 'types' => StoreCustomProject::getScopeTypes($_SESSION['custom_projects']['project_id']), 'project_id' => $_SESSION['custom_projects']['project_id']]);
@@ -1582,7 +1590,7 @@ class data_visualise extends base_module {
 					
 					$arr_objects = $arr_type_objects[$cur_type_id];
 										
-					$arr_html_tabs['links'][$cur_type_id] = '<li><a href="#tab-review-'.$cur_type_id.'">'.Labels::parseTextVariables($arr_type['name']).'</a></li>';
+					$arr_html_tabs['links'][$cur_type_id] = '<li><a href="#tab-review-'.$cur_type_id.'">'.strEscapeHTML(Labels::parseTextVariables($arr_type['name'])).'</a></li>';
 					
 					$str_html_tab = '<div id="tab-review-'.$cur_type_id.'">';
 					

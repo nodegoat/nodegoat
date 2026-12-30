@@ -201,7 +201,7 @@ class StorePublishInstances {
 		
 		if ($str_date) {
 
-			$str_filename = $arr_instance_project['project_id'].'-'.date('YmdHis', (!is_integer($str_date) ? strtotime($str_date) : $str_date)).'.zip';
+			$str_filename = $arr_instance_project['project_id'].'-'.date('YmdHis', (!is_int($str_date) ? strtotime($str_date) : $str_date)).'.zip';
 			
 			return $str_filename;
 		} else {
